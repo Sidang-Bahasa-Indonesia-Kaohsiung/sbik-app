@@ -59,11 +59,14 @@ html, body {
   height: 100%;
   z-index: 1;
 }
-:root { --main-width: min(300px, calc(100vw - 32px)); }
+:root {
+  --main-width: min(280px, calc(100vw - 132px));
+  --safe-top: env(safe-area-inset-top, 0px);
+}
 
 .header-wrapper {
   position: fixed;
-  top: calc(12px + env(safe-area-inset-top));
+  top: calc(2px + var(--safe-top));
   left: 12px;
   right: 12px;
   z-index: 9998;
@@ -142,7 +145,7 @@ html, body {
 #overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; z-index:9000; }
 .modal {
   position: fixed;
-  top: calc(66px + env(safe-area-inset-top));
+  top: calc(52px + var(--safe-top));
   left: 50%;
   transform: translateX(-50%);
   background: #fff;
@@ -151,7 +154,7 @@ html, body {
   border-radius: 20px;
   padding: 20px;
   box-sizing: border-box;
-  max-height: calc(100% - 82px - env(safe-area-inset-top));
+  max-height: calc(100% - 66px - var(--safe-top));
   overflow-y: auto;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
   width: var(--main-width);
@@ -305,11 +308,11 @@ html, body {
 .p-header { background: #4285F4; color: white; padding: 15px; font-weight: bold; text-align: center; font-size: 18px; }
 .p-body { flex-grow: 1; min-height: 0; padding: 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .p-footer { padding: 15px; display: flex; gap: 10px; background: #f8f9fa; }
-#plus-overlay { position:fixed; inset:0; padding:calc(66px + env(safe-area-inset-top)) 16px 16px; box-sizing:border-box; background:rgba(0,0,0,0.4); display:none; align-items:center; justify-content:center; z-index:10500; }
+#plus-overlay { position:fixed; inset:0; padding:calc(52px + var(--safe-top)) 16px 14px; box-sizing:border-box; background:rgba(0,0,0,0.4); display:none; align-items:center; justify-content:center; z-index:10500; }
 
 .copied-toast {
   position: fixed;
-  top: calc(62px + env(safe-area-inset-top));
+  top: calc(50px + var(--safe-top));
   left: 50%;
   transform: translateX(-50%) translateY(-20px);
   background: rgba(15, 23, 42, 0.92);
@@ -1457,6 +1460,16 @@ function applyMapData(r, changeDistrict = false, fromCache = false) {
 window.addEventListener('message', (event) => {
   if (!event || !event.data) return;
   if (event.data === 'get_my_location' || event.data.type === 'mapShown') {
+    if (typeof event.data.safeTop === 'number' && event.data.safeTop > 0) {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none;';
+      document.body.appendChild(probe);
+      const ownTop = probe.getBoundingClientRect().height || 0;
+      probe.remove();
+      if (ownTop === 0) {
+        document.documentElement.style.setProperty('--safe-top', event.data.safeTop + 'px');
+      }
+    }
     if (map) {
       map.invalidateSize(false);
       scheduleFP();
