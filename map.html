@@ -735,7 +735,7 @@ function init() {
           if (isVisible) {
             map.invalidateSize(false);
             if (wasHidden || mLayer.getLayers().length === 0) {
-              fP();
+              scheduleFP();
             }
             wasHidden = false;
           } else {
@@ -1337,14 +1337,16 @@ function setNearestDistrict(la, lo) {
 const MAP_CACHE_KEY = 'sbik_map_cache_v1';
 
 function saveMapCache(areaData, penyiarList) {
-  try {
-    const prev = JSON.parse(localStorage.getItem(MAP_CACHE_KEY) || '{}');
-    localStorage.setItem(MAP_CACHE_KEY, JSON.stringify({
-      allPins: allP || [],
-      areaData: Array.isArray(areaData) && areaData.length > 0 ? areaData : (prev.areaData || window._cachedAreaData || []),
-      penyiarList: Array.isArray(penyiarList) && penyiarList.length > 0 ? penyiarList : (prev.penyiarList || window._allPenyiarList || [])
-    }));
-  } catch (e) {}
+  setTimeout(() => {
+    try {
+      const prev = JSON.parse(localStorage.getItem(MAP_CACHE_KEY) || '{}');
+      localStorage.setItem(MAP_CACHE_KEY, JSON.stringify({
+        allPins: allP || [],
+        areaData: Array.isArray(areaData) && areaData.length > 0 ? areaData : (prev.areaData || window._cachedAreaData || []),
+        penyiarList: Array.isArray(penyiarList) && penyiarList.length > 0 ? penyiarList : (prev.penyiarList || window._allPenyiarList || [])
+      }));
+    } catch (e) {}
+  }, 50);
 }
 
 function loadMapCache() {
@@ -1361,8 +1363,12 @@ function loadMapCache() {
   return false;
 }
 
+let _lastAppliedVer = null;
+
 function applyMapData(r, changeDistrict = false, fromCache = false) {
   if (!r || !Array.isArray(r.allPins)) return;
+  if (!fromCache && r._ver && r._ver === _lastAppliedVer) return;
+  if (r._ver) _lastAppliedVer = r._ver;
   allP = r.allPins;
 
   if ((isFirstDataLoad || changeDistrict) && allP.length > 0) {
@@ -1453,7 +1459,7 @@ window.addEventListener('message', (event) => {
   if (event.data === 'get_my_location' || event.data.type === 'mapShown') {
     if (map) {
       map.invalidateSize(false);
-      fP();
+      scheduleFP();
     }
     if (!userLocation) goL(true);
   } else if (event.data.type === 'updatePins' && event.data.data) {
@@ -1700,60 +1706,6 @@ function startInitialFetch() {
 }
 
 function goL(isAuto = false) {
-  if (allP.length === 0) {
-    startInitialFetch();
-  }
-
-  if (!navigator.geolocation) {
-    if (!isAuto) showToast("GPS not supported");
-    return;
-  }
-
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const lat = pos.coords.latitude;
-      const lon = pos.coords.longitude;
-      const loc = [lat, lon];
-
-      userLocation = { lat: lat, lon: lon };
-
-      if (!uM) {
-        const pIcon = L.divIcon({
-          className: 'user-location-icon',
-          iconSize: [20, 20],
-          iconAnchor: [10, 10]
-        });
-
-        uM = L.marker(loc, { icon: pIcon }).addTo(map);
-      } else {
-        uM.setLatLng(loc);
-      }
-
-      map.setView(loc, 17);
-
-      if (allP.length > 0) {
-        setNearestDistrict(lat, lon);
-      } else if (!isAuto) {
-        fetchData(lat, lon, true);
-      }
-    },
-    (err) => {
-      console.warn('GPS Error:', err);
-      if (!isAuto) {
-        showToast("⚠️ Gagal dapat lokasi");
-      }
-      if (allP.length === 0) {
-        startInitialFetch();
-      }
-    },
-    {
-      enableHighAccuracy: true,
-      maximumAge: 0,
-      timeout: 10000
-    }
-  );
-}
-
 function showToast(message) {
   let toast = document.getElementById("copied-toast");
   if (!toast) return;
