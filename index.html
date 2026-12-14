@@ -424,6 +424,15 @@ function escapeHtmlAttr(str) {
    .replace(/>/g, '&gt;');
 }
 
+function escapeJsArg(str) {
+ return escapeHtmlAttr(
+   String(str === null || str === undefined ? '' : str)
+     .replace(/\\/g, '\\\\')
+     .replace(/'/g, "\\'")
+     .replace(/\r?\n/g, '\\n')
+ );
+}
+
 const fmt = (s) => {
  if (s === null || s === undefined) return "";
  return escapeHtml(s).replace(/\n/g, '<br>');
@@ -485,7 +494,7 @@ window.onload = () => {
         isFullDataLoaded = true;
       }
 
-      if ((parsed.allPins && parsed.allPins.length > 0) || (parsed.areaData && parsed.areaData.length > 0) || (parsed.penyiarList && parsed.penyiarList.length > 0)) {
+      if ((parsed.allPins && parsed.allPins.length > 0) || (parsed.areaData && parsed.areaData.length > 0)) {
         syncMapData(parsed, false);
       }
       if (parsed.penyiarList && parsed.penyiarList.length > 0) {
@@ -496,6 +505,7 @@ window.onload = () => {
         render();
         hideLoader();
         hasRendered = true;
+        preloadMapFrame();
       }
     } catch (e) {
       console.warn("Cache parse error", e);
@@ -518,16 +528,19 @@ window.onload = () => {
             render();
           }
           hideLoader();
+          preloadMapFrame();
           fetchFullDataSilent();
         })
         .withFailureHandler(() => {
           hideLoader();
+          preloadMapFrame();
           fetchFullDataSilent();
         })
         .getQuickData();
     }
   } else {
     hideLoader();
+    preloadMapFrame();
   }
 
   document.addEventListener('visibilitychange', () => {
@@ -600,7 +613,13 @@ window.addEventListener('message', (event) => {
   if (!mapFrame || event.source !== mapFrame.contentWindow) return;
   if (!event.data || event.data.type !== 'mapReady') return;
 
-  if (latestMapPayload) {
+  if (document.body.classList.contains('map-open')) {
+    try {
+      event.source.postMessage({ type: 'mapShown' }, '*');
+    } catch (e) {}
+  }
+
+  if (latestMapPayload && Array.isArray(latestMapPayload.allPins) && latestMapPayload.allPins.length > 0) {
     try {
       event.source.postMessage({
         type: 'updatePins',
@@ -644,15 +663,26 @@ function manualRefresh(keepCurrentCategory = true) {
      alert("Data terbaru gagal dimuat.");
      render();
    })
-   .getScheduleData();
+   .getScheduleData(true);
+}
+
+function preloadMapFrame() {
+  const mapFrame = document.getElementById('map-frame');
+  if (!mapFrame) return;
+  const curSrc = mapFrame.getAttribute('src');
+  if (!curSrc || curSrc === 'about:blank') {
+    mapFrame.setAttribute('src', './map.html');
+  }
 }
 
 function syncMapData(d, shouldPost = true) {
+  if (!d || !Array.isArray(d.allPins) || d.allPins.length === 0) return;
+
   latestMapPayload = {
     _ver: ++mapPayloadVersion,
-    allPins: (d && d.allPins) || [],
-    areaData: (d && d.areaData) || [],
-    penyiarList: (d && d.penyiarList) || []
+    allPins: d.allPins,
+    areaData: d.areaData || [],
+    penyiarList: d.penyiarList || []
   };
 
   if (!shouldPost) return;
@@ -739,7 +769,7 @@ grouped.forEach(g => {
   const isToday = g.date === todayStr;
   const isTomorrow = g.date === tomStr;
   const isPast = g.date < todayStr;
-  const dObj = new Date(g.date.split('/').join('-'));
+  const dObj = new Date(g.date);
   const dayStyle = dObj.getDay() === 0 ? 'color:#d32f2f' : (dObj.getDay() === 6 ? 'color:#007bff' : '');
   let dateBadge = isToday ? '<span class="today-label">Hari ini</span>' : (isTomorrow ? '<span class="tomorrow-label">Besok</span>' : '');
   let displayBadge = g.type;
@@ -895,7 +925,7 @@ html += `</div>`;
           ? `<span style="background: #dcfce7; color: #15803d; padding: 0 12px; height: 26px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 999px; font-weight: 700; font-size: 12px; letter-spacing: 0.4px; flex-shrink: 0;">
                <i class="material-icons" style="font-size: 14px;">check_circle</i>Lengkap
              </span>`
-          : `<button type="button" onclick="openJoinModal('${escapeHtmlAttr(item.sheetName)}', ${item.rowIdx}, ${pesertaCol}, '${escapeHtmlAttr(pesertaVal)}', '${g.date}', ${dObj.getDay()}, '${escapeHtmlAttr(d[0] ? d[0].value : '')}')"
+          : `<button type="button" onclick="openJoinModal('${escapeJsArg(item.sheetName)}', ${item.rowIdx}, ${pesertaCol}, '${escapeJsArg(pesertaVal)}', '${g.date}', ${dObj.getDay()}, '${escapeJsArg(d[0] ? d[0].value : '')}')"
                      style="background: white; color: #d81b60; border: 1.5px solid #d81b60; padding: 0 14px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 20px; font-weight: bold; font-size: 13px; cursor: pointer; line-height: 1; margin: 0; flex-shrink: 0;">
                Join / Ubah
              </button>`;
@@ -1127,7 +1157,7 @@ function renderPesertaTags(currentVal) {
 
   let html = '';
   list.forEach(name => {
-    html += `<div onclick="removeSpecificName('${escapeHtmlAttr(name)}')"
+    html += `<div onclick="removeSpecificName('${escapeJsArg(name)}')"
                   style="display:inline-flex; align-items:center; gap:5px; background:#ffebee; color:#c62828; border:1px solid #ffcdd2; padding:4px 10px; border-radius:20px; font-size:13px; font-weight:bold; cursor:pointer;">
                <span>${escapeHtml(name)}</span>
                <span style="font-size:11px; opacity:0.7;">✕</span>
@@ -1179,7 +1209,7 @@ function renderAvailableChips(currentVal) {
     const icon = isSelected ? '☑' : '☐';
     const iconColor = isSelected ? '#2e7d32' : '#bbb';
 
-    html += `<div onclick="toggleNameChip('${escapeHtmlAttr(name)}', this)"
+    html += `<div onclick="toggleNameChip('${escapeJsArg(name)}', this)"
                   style="display:flex; align-items:center; justify-content:space-between; width:100%; height:42px; padding:0 14px; background:${bg}; color:${color}; border:${border}; border-radius:8px; margin-bottom:6px; font-size:15px; font-weight:bold; cursor:pointer; box-sizing:border-box; user-select:none; transition:background 0.15s, border-color 0.15s;">
                <span>${escapeHtml(name)}</span>
                <span class="check-icon" style="font-size:20px; color:${iconColor};">${icon}</span>
@@ -1234,9 +1264,9 @@ function updateJoinSubmitButton() {
     btn.innerText = 'SIMPAN';
   } else {
     btn.disabled = true;
-    btn.style.opacity = '1';
+    btn.style.opacity = '0.45';
     btn.style.background = '#16a34a';
-    btn.style.cursor = 'pointer';
+    btn.style.cursor = 'not-allowed';
     btn.innerText = 'SIMPAN';
   }
 }
@@ -1381,7 +1411,7 @@ function saveJoinList(newVal) {
 <div id="map-container" style="display:none; position:fixed; top:0; left:0; width:100%; height:calc(100% - 80px); z-index:12000; background:#fff;">
 <iframe
  id="map-frame"
- src="./map.html"
+ src="about:blank"
  style="width:100%; height:100%; border:none; display: block;"
  allow="geolocation"
  loading="eager">
@@ -1628,7 +1658,7 @@ function renderReportNameCandidates() {
     const bg = isSelected ? '#dcfce7' : '#ffffff';
     const color = isSelected ? '#166534' : '#111827';
     return `<div
-      onclick="selectReportNameCandidate('${escapeHtmlAttr(n)}')"
+      onclick="selectReportNameCandidate('${escapeJsArg(n)}')"
       style="padding:9px 12px; font-size:14px; font-weight:700; background:${bg}; color:${color}; border-bottom:1px solid #f1f5f9; cursor:pointer;"
     >${escapeHtml(n)}</div>`;
   }).join('');
