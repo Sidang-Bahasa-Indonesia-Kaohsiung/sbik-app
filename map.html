@@ -82,7 +82,7 @@ body,html{margin:0;height:100%;font-family:sans-serif;overflow:hidden;background
 }
 .info-btn:active, .plus-form-btn:active, .ship-btn:active { background: #f0f0f0; }
 
-.header-wrapper { position: .header-wrapper { position: fixed; top: calc(15px + env(safe-area-inset-top)); left: 0; right: 0; z-index: 9998; display: flex; justify-content: center; align-items: flex-start; pointer-events: none; }
+.header-wrapper { position: fixed; top: calc(15px + env(safe-area-inset-top)); left: 0; right: 0; z-index: 9998; display: flex; justify-content: center; align-items: flex-start; pointer-events: none; }
 .header-wrapper > * { pointer-events: auto; }
 
 .filter-container { width: var(--main-width); position: relative; }
@@ -1121,6 +1121,7 @@ function opD(p) {
 }
 
 function sv(){
+  if (!cur) return;
   const h = document.getElementById('i-h'),
         j = document.getElementById('i-j'),
         tk = document.getElementById('i-tk'),
@@ -2170,7 +2171,11 @@ function saveNewAddress() {
         if (warnDiv) { warnDiv.style.display = 'none'; warnDiv.innerText = ''; }
 
         closePlusModal();
-        if (typeof goL === 'function') goL(true);
+        if (typeof fetchData === 'function') {
+          const lat = (typeof userLocation !== 'undefined' && userLocation) ? userLocation.lat : 22.65;
+          const lon = (typeof userLocation !== 'undefined' && userLocation) ? userLocation.lon : 120.35;
+          fetchData(lat, lon, false);
+        }
       }, 1000);
     })
     .withFailureHandler((err) => {
