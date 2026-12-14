@@ -67,7 +67,7 @@ right: 0;
 bottom: 0;
 overflow-y: auto;
 -webkit-overflow-scrolling: touch;
-padding-top: calc(85px + env(safe-area-inset-top));
+padding-top: calc(80px + env(safe-area-inset-top));
 padding-bottom: 95px;
 }
 .nav-bar {
@@ -1432,7 +1432,7 @@ function saveJoinList(newVal) {
 }
 </script>
 
-<div id="map-container" style="display:none; position:fixed; top:0; left:0; width:100%; height:calc(100% - 80px); z-index:12000; background:#fff;">
+<div id="map-container" style="display:none; position:fixed; top:env(safe-area-inset-top); left:0; width:100%; height:calc(100% - 80px - env(safe-area-inset-top)); z-index:12000; background:#fff;">
 <iframe
  id="map-frame"
  src="about:blank"
