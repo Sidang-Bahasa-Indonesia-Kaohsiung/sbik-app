@@ -722,8 +722,32 @@ function init() {
       overlay.addEventListener('touchend', dEnd);
     }
 
+    loadMapCache();
     goL(true);
     map.on('moveend', fP);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const mapEl = document.getElementById('map');
+      if (mapEl) {
+        let wasHidden = mapEl.clientWidth === 0 || mapEl.clientHeight === 0;
+        new ResizeObserver(() => {
+          const isVisible = mapEl.clientWidth > 0 && mapEl.clientHeight > 0;
+          if (isVisible) {
+            map.invalidateSize(false);
+            if (wasHidden || mLayer.getLayers().length === 0) {
+              fP();
+            }
+            wasHidden = false;
+          } else {
+            wasHidden = true;
+          }
+        }).observe(mapEl);
+      }
+    }
+
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'mapReady' }, '*');
+    }
 
     setupListeners();
     initDatePickers();
@@ -1310,72 +1334,137 @@ function setNearestDistrict(la, lo) {
   }
 }
 
+const MAP_CACHE_KEY = 'sbik_map_cache_v1';
+
+function saveMapCache(areaData, penyiarList) {
+  try {
+    const prev = JSON.parse(localStorage.getItem(MAP_CACHE_KEY) || '{}');
+    localStorage.setItem(MAP_CACHE_KEY, JSON.stringify({
+      allPins: allP || [],
+      areaData: Array.isArray(areaData) && areaData.length > 0 ? areaData : (prev.areaData || window._cachedAreaData || []),
+      penyiarList: Array.isArray(penyiarList) && penyiarList.length > 0 ? penyiarList : (prev.penyiarList || window._allPenyiarList || [])
+    }));
+  } catch (e) {}
+}
+
+function loadMapCache() {
+  try {
+    let raw = localStorage.getItem(MAP_CACHE_KEY);
+    if (!raw) raw = localStorage.getItem('meeting_schedule_data_v2');
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.allPins) && parsed.allPins.length > 0) {
+      applyMapData(parsed, true, true);
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function applyMapData(r, changeDistrict = false, fromCache = false) {
+  if (!r || !Array.isArray(r.allPins)) return;
+  allP = r.allPins;
+
+  if ((isFirstDataLoad || changeDistrict) && allP.length > 0) {
+    const targetLocation = userLocation || { lat: 22.65, lon: 120.35 };
+    setNearestDistrict(targetLocation.lat, targetLocation.lon);
+  }
+
+  let areaList = Array.isArray(r.areaData) && r.areaData.length > 0 ? r.areaData : [];
+  if (areaList.length === 0 && allP.length > 0) {
+    const seen = new Set();
+    allP.forEach(p => {
+      if (!p.isUniversity && p.district && !seen.has(p.district)) {
+        seen.add(p.district);
+        areaList.push({ name: p.district, lat: p.lat, lon: p.lon });
+      }
+    });
+  }
+
+  if (areaList.length > 0) {
+    window._cachedAreaData = areaList;
+    let l = document.getElementById('optL');
+    l.innerHTML = '<div class="option-item" onclick="selA(\'all\',\'Semua Wilayah\')">Semua Wilayah</div>';
+
+    window._topAreaOrder = areaList.map(a => a.name);
+    areaList.forEach(a => {
+      let d = document.createElement('div');
+      d.className = 'option-item';
+      d.innerText = a.name;
+      if (a.name.includes("高雄市")) d.style.color = "#000000";
+      else if (a.name.includes("屏東縣")) d.style.color = "#4285F4";
+      d.onclick = () => selA(a.name, a.name, a.lat, a.lon);
+      l.appendChild(d);
+    });
+
+    let mesDiv = document.createElement('div');
+    mesDiv.className = 'option-item';
+    mesDiv.innerText = 'Mes';
+    mesDiv.style.color = '#2E7D32';
+    mesDiv.onclick = () => selA('Mes', 'Mes');
+    l.appendChild(mesDiv);
+
+    let tokoDiv = document.createElement('div');
+    tokoDiv.className = 'option-item';
+    tokoDiv.innerText = 'Toko';
+    tokoDiv.style.color = '#6A1B9A';
+    tokoDiv.onclick = () => selA('Toko', 'Toko');
+    l.appendChild(tokoDiv);
+  }
+
+  if (Array.isArray(r.penyiarList) && r.penyiarList.length > 0) {
+    let ps = document.getElementById('i-p');
+    ps.innerHTML = '<option value="">-- Pilih --</option>';
+
+    let newPs = document.getElementById('new-penyiar');
+    let newRep = document.getElementById('new-reporter');
+    if (newPs) newPs.innerHTML = '<option value="">-- Pilih --</option>';
+    if (newRep) newRep.innerHTML = '<option value="">-- Pilih --</option>';
+
+    window._allPenyiarList = r.penyiarList;
+
+    r.penyiarList.forEach(p => {
+      let o1 = document.createElement('option');
+      o1.value = o1.innerText = p;
+      ps.appendChild(o1);
+
+      if (newPs) {
+        let o2 = document.createElement('option');
+        o2.value = o2.innerText = p;
+        newPs.appendChild(o2);
+      }
+
+      if (newRep) {
+        let o3 = document.createElement('option');
+        o3.value = o3.innerText = p;
+        newRep.appendChild(o3);
+      }
+    });
+  }
+
+  if (!fromCache) {
+    saveMapCache(areaList, r.penyiarList);
+  }
+  fP();
+}
+
+window.addEventListener('message', (event) => {
+  if (!event || !event.data) return;
+  if (event.data === 'get_my_location' || event.data.type === 'mapShown') {
+    if (map) {
+      map.invalidateSize(false);
+      fP();
+    }
+    if (!userLocation) goL(true);
+  } else if (event.data.type === 'updatePins' && event.data.data) {
+    applyMapData(event.data.data, false, false);
+  }
+});
+
 function fetchData(la, lo, changeDistrict = false) {
   google.script.run
     .withSuccessHandler(r => {
-      allP = r.allPins;
-      if (isFirstDataLoad || changeDistrict) {
-        const targetLocation = userLocation || { lat: la, lon: lo };
-        setNearestDistrict(targetLocation.lat, targetLocation.lon);
-      }
-
-      let l = document.getElementById('optL');
-      l.innerHTML = '<div class="option-item" onclick="selA(\'all\',\'Semua Wilayah\')">Semua Wilayah</div>';
-
-      window._topAreaOrder = (r.areaData || []).map(a => a.name);
-      r.areaData.forEach(a => {
-        let d = document.createElement('div');
-        d.className = 'option-item';
-        d.innerText = a.name;
-        if (a.name.includes("高雄市")) d.style.color = "#000000";
-        else if (a.name.includes("屏東縣")) d.style.color = "#4285F4";
-        d.onclick = () => selA(a.name, a.name, a.lat, a.lon);
-        l.appendChild(d);
-      });
-
-      let mesDiv = document.createElement('div');
-      mesDiv.className = 'option-item';
-      mesDiv.innerText = 'Mes';
-      mesDiv.style.color = '#2E7D32';
-      mesDiv.onclick = () => selA('Mes', 'Mes');
-      l.appendChild(mesDiv);
-
-      let tokoDiv = document.createElement('div');
-      tokoDiv.className = 'option-item';
-      tokoDiv.innerText = 'Toko';
-      tokoDiv.style.color = '#6A1B9A';
-      tokoDiv.onclick = () => selA('Toko', 'Toko');
-      l.appendChild(tokoDiv);
-
-      let ps = document.getElementById('i-p');
-      ps.innerHTML = '<option value="">-- Pilih --</option>';
-
-      let newPs = document.getElementById('new-penyiar');
-      let newRep = document.getElementById('new-reporter');
-      if (newPs) newPs.innerHTML = '<option value="">-- Pilih --</option>';
-      if (newRep) newRep.innerHTML = '<option value="">-- Pilih --</option>';
-
-      window._allPenyiarList = r.penyiarList || [];
-
-      r.penyiarList.forEach(p => {
-        let o1 = document.createElement('option');
-        o1.value = o1.innerText = p;
-        ps.appendChild(o1);
-
-        if (newPs) {
-          let o2 = document.createElement('option');
-          o2.value = o2.innerText = p;
-          newPs.appendChild(o2);
-        }
-
-        if (newRep) {
-          let o3 = document.createElement('option');
-          o3.value = o3.innerText = p;
-          newRep.appendChild(o3);
-        }
-      });
-
-      fP();
+      applyMapData(r, changeDistrict, false);
     })
     .withFailureHandler(err => {
       console.error("fetchData error:", err);
@@ -2093,7 +2182,8 @@ function safeStart() {
   window._hasStarted = true;
   init();
 }
-window.onload = safeStart;
+document.addEventListener("DOMContentLoaded", safeStart);
+window.addEventListener("load", safeStart);
 if (document.readyState === "complete") {
   safeStart();
 }
