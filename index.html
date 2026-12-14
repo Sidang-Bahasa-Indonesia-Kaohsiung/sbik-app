@@ -302,6 +302,26 @@ body.map-open {
   border-color: #cbd5e1 !important;
   color: #111111 !important;
 }
+#map-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 80px;
+  padding-top: env(safe-area-inset-top);
+  box-sizing: border-box;
+  background: #1a237e;
+  z-index: -1;
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+#map-container.open {
+  z-index: 12000;
+  visibility: visible;
+  pointer-events: auto;
+  opacity: 1;
+}
 </style>
 </head>
 <body>
@@ -671,7 +691,7 @@ function preloadMapFrame() {
   if (!mapFrame) return;
   const curSrc = mapFrame.getAttribute('src');
   if (!curSrc || curSrc === 'about:blank') {
-    mapFrame.setAttribute('src', './map.html?v=2');
+    mapFrame.setAttribute('src', './map.html?v=3');
   }
 }
 
@@ -725,7 +745,7 @@ function toggleReportFab(show) {
 function filterData(cat, color, title, el) {
 hasInitialScrolled = false;
 const mapContainer = document.getElementById('map-container');
-if (mapContainer) mapContainer.style.display = 'none';
+if (mapContainer) mapContainer.classList.remove('open');
 const scrollArea = document.getElementById('scroll-area');
 if (scrollArea) scrollArea.style.display = 'block';
 currentCat = cat;
@@ -1056,7 +1076,7 @@ function openMap() {
   const mapContainer = document.getElementById('map-container');
 
   if (scrollArea) scrollArea.style.display = 'none';
-  if (mapContainer) mapContainer.style.display = 'block';
+  if (mapContainer) mapContainer.classList.add('open');
 
   document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('selected'));
   const petaBtn = document.querySelector('.nav-item.peta');
@@ -1064,8 +1084,8 @@ function openMap() {
 
   const mapFrame = document.getElementById('map-frame');
   if (mapFrame) {
-    if (mapFrame.getAttribute('src') !== './map.html?v=2') {
-      mapFrame.setAttribute('src', './map.html?v=2');
+    if (mapFrame.getAttribute('src') !== './map.html?v=3') {
+      mapFrame.setAttribute('src', './map.html?v=3');
     }
 
     requestAnimationFrame(() => {
@@ -1089,7 +1109,7 @@ function hideMap() {
  const mapContainer = document.getElementById('map-container');
  const scrollArea = document.getElementById('scroll-area');
 
- if (mapContainer) mapContainer.style.display = 'none';
+ if (mapContainer) mapContainer.classList.remove('open');
  if (scrollArea) scrollArea.style.display = 'block';
 
  const petaBtn = document.querySelector('.nav-item.peta');
@@ -1432,11 +1452,11 @@ function saveJoinList(newVal) {
 }
 </script>
 
-<div id="map-container" style="display:none; position:fixed; top:env(safe-area-inset-top); left:0; width:100%; height:calc(100% - 80px - env(safe-area-inset-top)); z-index:12000; background:#fff;">
+<div id="map-container">
 <iframe
  id="map-frame"
  src="about:blank"
- style="width:100%; height:100%; border:none; display: block;"
+ style="width:100%; height:100%; border:none; display:block; background:#f0f2f5;"
  allow="geolocation"
  loading="eager">
 </iframe>
