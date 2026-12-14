@@ -671,7 +671,7 @@ function preloadMapFrame() {
   if (!mapFrame) return;
   const curSrc = mapFrame.getAttribute('src');
   if (!curSrc || curSrc === 'about:blank') {
-    mapFrame.setAttribute('src', './map.html');
+    mapFrame.setAttribute('src', './map.html?v=2');
   }
 }
 
@@ -1064,8 +1064,8 @@ function openMap() {
 
   const mapFrame = document.getElementById('map-frame');
   if (mapFrame) {
-    if (mapFrame.getAttribute('src') !== './map.html') {
-      mapFrame.setAttribute('src', './map.html');
+    if (mapFrame.getAttribute('src') !== './map.html?v=2') {
+      mapFrame.setAttribute('src', './map.html?v=2');
     }
 
     requestAnimationFrame(() => {
