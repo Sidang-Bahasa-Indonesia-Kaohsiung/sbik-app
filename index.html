@@ -4,7 +4,7 @@
  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231a237e'/%3E%3Crect x='11' y='15' width='42' height='39' rx='8' fill='%23ffffff'/%3E%3Cpath d='M11 23 C11 18.6 14.6 15 19 15 H45 C49.4 15 53 18.6 53 23 V28 H11 Z' fill='%23e53935'/%3E%3Crect x='20' y='9' width='5' height='10' rx='2.5' fill='%23cbd5e1'/%3E%3Crect x='39' y='9' width='5' height='10' rx='2.5' fill='%23cbd5e1'/%3E%3Crect x='17' y='33' width='8' height='7' rx='2' fill='%231a237e'/%3E%3Crect x='28' y='33' width='8' height='7' rx='2' fill='%231a237e'/%3E%3Crect x='39' y='33' width='8' height='7' rx='2' fill='%231a237e'/%3E%3Crect x='17' y='43' width='8' height='7' rx='2' fill='%2394a3b8'/%3E%3Crect x='28' y='43' width='8' height='7' rx='2' fill='%2394a3b8'/%3E%3Crect x='39' y='43' width='8' height='7' rx='2' fill='%2300c853'/%3E%3C/svg%3E">
  <base target="_top">
  <meta name="apple-mobile-web-app-capable" content="yes">
- <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+ <meta name="apple-mobile-web-app-status-bar-style" content="default">
  <meta name="apple-mobile-web-app-title" content="SBIK">
  <link rel="icon" href="https://lh3.googleusercontent.com/u/0/d/1mjs495gJao4yt8qoxNrTC7S9JeNowJ35">
  <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/u/0/d/1mjs495gJao4yt8qoxNrTC7S9JeNowJ35">
@@ -17,7 +17,9 @@
 --date-size: 18px;
 --time-size: 13px;
 --ai-color: #00e676;
-}html, body {
+}
+ 
+html, body {
 height: 100%;
 width: 100%;
 margin: 0;
@@ -25,18 +27,12 @@ padding: 0;
 overflow: hidden;
 touch-action: manipulation;
 }
-html {
-background: #111;
-}
 body {
 font-family: sans-serif;
 background: #f0f2f5;
 }
-@media (display-mode: standalone), (display-mode: fullscreen) {
-  html, body {
-    height: 100vh !important;
-  }
-}
+
+ 
 header {
 position: fixed;
 top: calc(15px + env(safe-area-inset-top));
@@ -78,16 +74,14 @@ position: fixed;
 bottom: 0 !important;
 left: 0;
 right: 0;
-height: max(82px, calc(54px + env(safe-area-inset-bottom)));
+height: 80px;
 background: #111;
 display: flex;
-align-items: stretch;
 z-index: 10000;
-padding-bottom: max(18px, env(safe-area-inset-bottom)) !important;
-box-sizing: border-box;
+padding-bottom: 0 !important;
 border-top: 1px solid #333;
 }
-.nav-item { flex: 1; height: 100%; padding-top: 4px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #666; font-size: 10px; cursor: pointer; transition: 0.3s; -webkit-tap-highlight-color: transparent; }
+.nav-item { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #666; font-size: 10px; cursor: pointer; transition: 0.3s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .nav-item i { font-size: 26px; margin-bottom: 4px; }
 .nav-item.selected { transform: translateY(-5px); }
 .nav-item.selected.all { color: #00f2ff !important; }
@@ -306,12 +300,12 @@ body.map-open {
   border-color: #cbd5e1 !important;
   color: #111111 !important;
 }
-#map-container {
+ #map-container {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  bottom: max(82px, calc(54px + env(safe-area-inset-bottom)));
+  bottom: 80px;
   padding-top: 0;
   box-sizing: border-box;
   background: #f0f2f5;
