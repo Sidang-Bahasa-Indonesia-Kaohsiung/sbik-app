@@ -679,6 +679,7 @@ let selD = 'all';
 let hSp = false;
 let isFirstDataLoad = true;
 let initialFetchStarted = false;
+let isFetchingMapData = false;
 let userLocation = null;
 let cur;
 let origTB, origTK;
@@ -722,7 +723,10 @@ function init() {
       overlay.addEventListener('touchend', dEnd);
     }
 
-   loadMapCache();
+    loadMapCache();
+    if (allP.length === 0) {
+      startInitialFetch();
+    }
     if (window.parent === window) {
       goL(true);
     }
@@ -859,67 +863,15 @@ function triggerCopiedFeedback() {
   }, 400);
 }
 
-(function setupAgPeopleInput() {
-  function normalizeNumericInput(el) {
-    if (!el) return;
-    const converted = el.value
-      .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
-      .replace(/[^0-9]/g, '');
-    if (el.value !== converted) {
-      el.value = converted;
-    }
+function normalizeNumericInput(el) {
+  if (!el) return;
+  const converted = el.value
+    .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+    .replace(/[^0-9]/g, '');
+  if (el.value !== converted) {
+    el.value = converted;
   }
-  window.normalizeNumericInput = normalizeNumericInput;
-
-  function mountAgPeopleField() {
-    if (document.getElementById('ag-people')) return;
-
-    const candidates = Array.from(document.querySelectorAll('label, span, div, p, td, th'));
-    const targetLabel = candidates.find(el => {
-      const txt = (el.textContent || '').trim();
-      return /^(people|人数)$/i.test(txt) && el.children.length === 0;
-    });
-
-    const html = `
-      <label for="ag-people" class="ag-label">People</label>
-      <input
-        id="ag-people"
-        type="text"
-        inputmode="numeric"
-        pattern="[0-9]*"
-        placeholder="People"
-        class="ag-input"
-        oninput="normalizeNumericInput(this)"
-        oncompositionend="normalizeNumericInput(this)"
-        onchange="normalizeNumericInput(this)"
-      />
-    `;
-
-    if (targetLabel) {
-      const nextEl = targetLabel.nextElementSibling;
-      if (nextEl && /^(INPUT|SELECT|TEXTAREA)$/i.test(nextEl.tagName)) {
-        nextEl.outerHTML = `<input id="ag-people" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="People" class="ag-input" oninput="normalizeNumericInput(this)" oncompositionend="normalizeNumericInput(this)" onchange="normalizeNumericInput(this)" />`;
-        targetLabel.outerHTML = `<label for="ag-people" class="ag-label">People</label>`;
-        return;
-      }
-      targetLabel.insertAdjacentHTML('afterend', html);
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountAgPeopleField);
-  } else {
-    mountAgPeopleField();
-  }
-
-  const observer = new MutationObserver(() => {
-    mountAgPeopleField();
-  });
-  observer.observe(document.body || document.documentElement, {
-    childList: true,
-    subtree: true
-  });
-})();
+}
 
 function setupDoubleTapGmap() {
   if (!map) return;
@@ -1368,7 +1320,7 @@ function loadMapCache() {
 let _lastAppliedVer = null;
 
 function applyMapData(r, changeDistrict = false, fromCache = false) {
-  if (!r || !Array.isArray(r.allPins)) return;
+  if (!r || !Array.isArray(r.allPins) || r.allPins.length === 0) return;
   if (!fromCache && r._ver && r._ver === _lastAppliedVer) return;
   if (r._ver) _lastAppliedVer = r._ver;
   allP = r.allPins;
@@ -1464,13 +1416,8 @@ window.addEventListener('message', (event) => {
       scheduleFP();
     }
     if (!userLocation) goL(true);
-    if (allP.length === 0) {
-      setTimeout(() => {
-        if (allP.length === 0 && !initialFetchStarted) {
-          initialFetchStarted = true;
-          fetchData(22.65, 120.35);
-        }
-      }, 3000);
+    if (allP.length === 0 && !isFetchingMapData) {
+      startInitialFetch();
     }
   } else if (event.data.type === 'updatePins' && event.data.data) {
     applyMapData(event.data.data, false, false);
@@ -1478,11 +1425,15 @@ window.addEventListener('message', (event) => {
 });
 
 function fetchData(la, lo, changeDistrict = false) {
+  if (isFetchingMapData) return;
+  isFetchingMapData = true;
   google.script.run
     .withSuccessHandler(r => {
+      isFetchingMapData = false;
       applyMapData(r, changeDistrict, false);
     })
     .withFailureHandler(err => {
+      isFetchingMapData = false;
       console.error("fetchData error:", err);
       alert("Gagal memuat data peta. Silakan coba lagi.");
     })
@@ -1705,25 +1656,20 @@ function selectDetPenyiar(name) {
 
 function startInitialFetch() {
   if (initialFetchStarted) return;
+  initialFetchStarted = true;
 
   selD = 'all';
   const districtLabel = document.getElementById('curD');
   if (districtLabel) districtLabel.innerText = 'Semua Wilayah';
 
   map.setView([22.65, 120.35], 11);
-
-  if (window.parent && window.parent !== window) {
-    return;
-  }
-
-  initialFetchStarted = true;
   fetchData(22.65, 120.35);
 }
 
 let isLocating = false;
 
 function goL(isAuto = false) {
-  if (allP.length === 0) {
+  if (allP.length === 0 && !isFetchingMapData) {
     startInitialFetch();
   }
 
@@ -1760,7 +1706,7 @@ function goL(isAuto = false) {
 
       if (allP.length > 0) {
         setNearestDistrict(lat, lon);
-      } else if (!isAuto) {
+      } else if (!isAuto && !isFetchingMapData) {
         fetchData(lat, lon, true);
       }
     },
@@ -1770,7 +1716,7 @@ function goL(isAuto = false) {
       if (!isAuto) {
         showToast("⚠️ Gagal dapat lokasi");
       }
-      if (allP.length === 0) {
+      if (allP.length === 0 && !isFetchingMapData) {
         startInitialFetch();
       }
     },
@@ -1916,7 +1862,10 @@ function tglO(){
     cls();
   }
 }
-function cls(){document.querySelectorAll('.modal,.options-list,.search-panel,#overlay').forEach(e=>e.style.display='none');}
+function cls(){
+  closeAllCustomDropdowns();
+  document.querySelectorAll('.modal,.options-list,.search-panel,#overlay').forEach(e=>e.style.display='none');
+}
 function tglS(){hSp=!hSp; document.getElementById('fab-i').style.opacity=hSp?.5:1; fP()}
 function showNewsPopup() {
   const overlay = document.getElementById('news-overlay');
@@ -2238,7 +2187,6 @@ if (document.readyState === "complete") {
   safeStart();
 }
 </script>
-
 <div id="auto-group-overlay" onclick="toggleAutoGroupPanel()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.38); z-index:10001;"></div>
 
 <div id="auto-group-panel" onclick="event.stopPropagation()" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:min(368px, calc(100vw - 28px)); max-height:90dvh; overflow-y:auto; background:#f4f7f5; border:1px solid #dce5e0; border-radius:20px; padding:18px 16px 20px; box-shadow:0 16px 38px rgba(15,23,42,0.28); z-index:10002; font-family:sans-serif; box-sizing:border-box;">
