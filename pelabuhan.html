@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pencarian Crew Indonesia</title>
+<style>
+/* 全体設定：はみ出し防止 */
+* { box-sizing: border-box !important; }
+body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 20px 12px; background-color: #f1f5f9; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+.container { width: 100%; max-width: 800px; margin-top: 10px; padding-bottom: 100px; }
+
+.header-card { background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%); padding: 24px 20px; border-radius: 24px; text-align: center; margin-bottom: 24px; border: 1px solid #bfdbfe; }
+.header-card h2 { font-size: 48px !important; margin: 0; color: #1e3a8a; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 14px; }
+
+/* 入力欄の高さを110pxに統一 */
+input[type="text"], input[type="date"], select { 
+  width: 100% !important; 
+  max-width: 100% !important;
+  padding: 0 20px !important; 
+  font-size: 46px !important; 
+  border: 2px solid #cbd5e1; 
+  border-radius: 20px; 
+  background-color: #fff; 
+  height: 110px !important; 
+  line-height: 110px !important;
+  display: block;
+}
+
+input[type="date"] {
+  padding: 0 10px !important; 
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+textarea {
+  width: 100% !important;
+  padding: 24px 20px !important;
+  font-size: 46px !important; 
+  border: 2px solid #cbd5e1; 
+  border-radius: 20px; 
+  background-color: #fff; 
+  min-height: 250px; 
+  display: block;
+}
+
+input::placeholder, textarea::placeholder { font-size: 46px !important; color: #94a3b8; }
+
+select { 
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24"><path fill="%23475569" d="M7 10l5 5 5-5z"/></svg>'); 
+  background-repeat: no-repeat; 
+  background-position: right 10px center; 
+  background-size: 36px; 
+  -webkit-appearance: none; 
+  appearance: none; 
+}
+
+#result {
+  margin-top: 28px !important;
+  width: 100%;
+}
+
+/* 船カード */
+.ship-card { 
+  border-radius: 28px; 
+  margin-bottom: 32px; 
+  background: #ffffff; 
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08); 
+  position: relative; 
+  overflow: hidden; 
+  padding: 28px 20px;
+}
+
+.ship-header-box {
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 3px dashed #cbd5e1;
+}
+
+.ship-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 0;
+}
+.ship-name-text {
+  font-size: 58px !important;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.15;
+  word-break: break-word;
+}
+.btn-ship-rename {
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  border-radius: 16px;
+  width: 72px;
+  height: 72px;
+  font-size: 38px !important;
+  color: #475569;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+/* 船員アコーディオン */
+.crew-accordion-item {
+  background-color: transparent;
+  border: none;
+  border-bottom: 3px dashed #cbd5e1;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  box-shadow: none;
+}
+
+.crew-accordion-item:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 10px;
+}
+
+.crew-bar-header {
+  padding: 18px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  background-color: transparent;
+  user-select: none;
+  gap: 12px;
+}
+.crew-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  overflow: hidden;
+}
+.crew-number-tag {
+  background-color: #64748b;
+  color: #fff;
+  font-size: 30px !important;
+  font-weight: 900;
+  padding: 4px 14px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+.crew-name-text {
+  font-size: 48px !important;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crew-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.crew-arrow {
+  font-size: 38px;
+  color: #64748b;
+  transition: transform 0.25s ease;
+}
+.crew-arrow.open {
+  transform: rotate(180deg);
+}
+
+.crew-detail-body {
+  padding: 10px 6px 20px 6px;
+  background-color: transparent;
+  border-top: 2px dashed #e2e8f0;
+}
+
+.info-block { 
+  position: static;
+  background: transparent;
+  border: none;
+  border-bottom: 2px dashed #e2e8f0;
+  padding: 20px 4px;
+  margin: 0;
+  font-size: 48px !important; 
+  color: #0f172a; 
+  font-weight: 800; 
+  line-height: 1.4; 
+  word-break: break-word;
+}
+
+.info-block:last-of-type {
+  border-bottom: none;
+  padding-bottom: 8px;
+}
+
+.info-label { 
+  position: static;
+  display: block;
+  font-size: 34px !important; 
+  font-weight: 800; 
+  color: #64748b; 
+  margin-bottom: 8px; 
+  text-transform: uppercase; 
+  letter-spacing: 0.5px;
+}
+
+.religion-badge { 
+  display: inline-flex; 
+  padding: 4px 20px; 
+  border-radius: 20px; 
+  font-size: 36px; 
+  font-weight: 900;
+}
+
+.crew-action-row {
+  display: flex;
+  gap: 14px;
+  margin-top: 20px;
+  width: 100%;
+}
+
+.btn-crew-delete {
+  flex: 1;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+  border: none;
+  border-radius: 20px;
+  padding: 22px 12px;
+  font-size: 38px !important;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+}
+
+.btn-crew-edit {
+  flex: 1;
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: white;
+  border: none;
+  border-radius: 20px;
+  padding: 22px 12px;
+  font-size: 38px !important;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
+}
+
+.btn-add-to-this-ship {
+  width: 100%;
+  margin-top: 14px;
+  background-color: #f5f3ff;
+  color: #6d28d9;
+  border: 3px dashed #c4b5fd;
+  border-radius: 20px;
+  padding: 24px 16px;
+  font-size: 40px !important;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.fab-btn { 
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%); 
+  color: white; 
+  border: none; 
+  border-radius: 50px; 
+  padding: 30px 20px; 
+  font-size: 40px !important; 
+  font-weight: 800; 
+  width: 100%; 
+  cursor: pointer; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  gap: 14px; 
+  margin-top: 28px; 
+  line-height: 1.2;
+  word-break: break-word;
+}
+.bottom-right-link-container { display: flex; gap: 20px; margin-top: 28px; width: 100%; }
+.link-btn { flex: 1; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; border-radius: 50px; padding: 30px 16px; font-size: 40px !important; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
+.link-btn-wine { background: linear-gradient(135deg, #9f1239 0%, #881337 100%); }
+
+/* モーダル */
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(6px); justify-content: center; align-items: center; z-index: 1000; padding: 10px; }
+.modal-content { background: #fff; padding: 36px 20px; border-radius: 28px; width: 100%; max-width: 750px; max-height: 92vh; overflow-y: auto; overflow-x: hidden; }
+.modal-title { font-size: 52px !important; font-weight: 900 !important; text-align: center; margin-bottom: 28px; color: #0f172a; }
+.form-group { margin-bottom: 20px; width: 100%; }
+.form-label { font-size: 42px !important; font-weight: 800 !important; color: #047857; display: block; margin-bottom: 8px; }
+
+.btn-container { display: flex; gap: 14px; margin-top: 28px; width: 100%; }
+.btn { flex: 1; min-height: 110px; font-size: 38px !important; font-weight: 900 !important; border-radius: 20px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 8px; white-space: nowrap; }
+.btn-save { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; }
+.btn-cancel { background: #64748b; color: #fff; }
+.btn-delete { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: #fff; }
+.required { color: #ef4444; margin-left: 4px; }
+
+.no-result { 
+  color: #dc2626; 
+  font-weight: 800; 
+  text-align: center; 
+  padding: 40px 20px; 
+  font-size: 42px; 
+  background: #fef2f2; 
+  border-radius: 28px; 
+  border: 4px dashed #fca5a5; 
+}
+</style>
+
+<div id="toastMessage" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:rgba(15, 23, 42, 0.95); color:#fff; padding:32px 52px; font-size:44px; font-weight:900; border-radius:24px; z-index:3000; text-align:center; box-shadow:0 15px 35px rgba(0,0,0,0.3);">
+  ✅ Berhasil disimpan!
+</div>
+
+<div id="customConfirmModal" class="modal-overlay" style="display: none; z-index: 2500;">
+  <div class="modal-content" style="max-width: 650px; text-align: center; padding: 40px 24px;">
+    <div style="font-size: 64px; margin-bottom: 16px;">⚠️</div>
+    <div id="confirmText" style="font-size: 42px; font-weight: 900; color: #0f172a; line-height: 1.4; margin-bottom: 32px; word-break: break-word;">Hapus crew ini?</div>
+    <div class="btn-container" style="gap: 16px;">
+      <button class="btn btn-cancel" onclick="closeCustomConfirm()" style="flex: 1;">Batal</button>
+      <button class="btn btn-delete" id="btnConfirmOk" style="flex: 1;">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<div id="customAlertModal" class="modal-overlay" style="display: none; z-index: 2500;">
+  <div class="modal-content" style="max-width: 650px; text-align: center; padding: 40px 24px;">
+    <div style="font-size: 64px; margin-bottom: 16px;">ℹ️</div>
+    <div id="alertText" style="font-size: 42px; font-weight: 900; color: #0f172a; line-height: 1.4; margin-bottom: 32px; word-break: break-word;"></div>
+    <button class="btn btn-save" onclick="closeCustomAlert()" style="width: 100%;">OK</button>
+  </div>
+</div>
+
+</head>
+<body>
+
+<div class="container">
+  <div class="header-card"><h2><span>🚢</span> Crew Indonesia</h2></div>
+  
+  <div class="search-container">
+    <input type="text" id="searchInput" placeholder="Nama Kapal / Nama Crew" 
+           autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"
+           oninput="search(this.value)">
+  </div>
+  
+  <div id="result"></div>
+  
+  <div id="addBtnContainer">
+    <button class="fab-btn" id="mainAddBtn" onclick="openAddModal()">
+      <span id="mainAddBtnText">＋ Tambah Data Baru</span>
+    </button>
+  </div>
+
+  <div class="bottom-right-link-container">
+    <a href="./map.html" target="_blank" class="link-btn">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>Buka Peta</span>
+    </a>
+    <a href="./index.html" target="_blank" class="link-btn link-btn-wine">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>APP Sidang</span>
+    </a>
+  </div>
+</div>
+
+<div id="editModal" class="modal-overlay"><div class="modal-content">
+  <div class="modal-title" id="modalTitle">✏️ Perbarui Data</div>
+  <div class="form-group"><span class="form-label">🚢 Nama Kapal <span class="required">*</span></span><input type="text" id="editShip" placeholder="Nama Kapal"></div>
+  <div class="form-group"><span class="form-label">👤 Nama Crew</span><input type="text" id="editCrew" placeholder="Nama Crew"></div>
+  <div class="form-group"><span class="form-label">🌍 Agama</span><select id="editReligion"><option value=""></option><option value="K">K</option><option value="M">M</option><option value="Lain-lain">Lain-lain</option></select></div>
+  <div class="form-group"><span class="form-label">🚢 Tanggal Keberangkatan</span><input type="date" id="editDeparture"></div>
+  <div class="form-group"><span class="form-label">💬 Terakhir Bertemu</span><input type="date" id="editLastVisit"></div>
+  <div class="form-group"><span class="form-label">🗣️ Penyiar</span><select id="editPublisher"><option value=""></option></select></div>
+  <div class="form-group"><span class="form-label">📝 Catatan</span><textarea id="editMemo" rows="5" placeholder="Catatan..."></textarea></div>
+  <div class="btn-container">
+    <button class="btn btn-cancel" onclick="closeModal()">Batal</button>
+    <button class="btn btn-save" id="btnSave" onclick="saveData()">Simpan</button>
+  </div>
+</div></div>
+
+<div id="renameShipModal" class="modal-overlay"><div class="modal-content">
+  <div class="modal-title">🚢 Ubah Nama Kapal</div>
+  <div class="form-group">
+    <span class="form-label">Nama Kapal Baru <span class="required">*</span></span>
+    <input type="text" id="renameShipInput" placeholder="Nama Kapal Baru">
+  </div>
+  <div class="btn-container">
+    <button type="button" class="btn btn-delete" id="btnDeleteShip" onclick="deleteShipData()">Hapus</button>
+    <button type="button" class="btn btn-cancel" onclick="closeRenameShipModal()">Batal</button>
+    <button type="button" class="btn btn-save" id="btnSaveRenameShip" onclick="saveShipRename()">Simpan</button>
+  </div>
+</div></div>
+
+<script>
+// ★ ステップ1で作った新しいGASのURLをここに貼ってください ★
+const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzRFQW7Aaq-iiSyUs2TvofE4CDaaaQ0zHMgAVnb9f4TpL3Za3sczZZfY8c8RwEC-qHa/exec";
+
+if (typeof window.google === 'undefined') {
+  window.google = {
+    script: {
+      run: (() => {
+        function makeRunner(onSuccess, onFailure) {
+          const call = (action, args, isPost) => {
+            const url = isPost
+              ? GAS_API_URL
+              : `${GAS_API_URL}?action=${encodeURIComponent(action)}&args=${encodeURIComponent(JSON.stringify(args))}`;
+            const options = isPost
+              ? {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify({ action, args }),
+                  redirect: 'follow'
+                }
+              : { method: 'GET', redirect: 'follow' };
+            fetch(url, options)
+              .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+              .then(json => { if (!json.ok) throw new Error(json.error || 'GAS Error'); if (onSuccess) onSuccess(json.data); })
+              .catch(err => { console.error('GAS API Error:', err); if (onFailure) onFailure(err); });
+          };
+          return {
+            withSuccessHandler(fn) { return makeRunner(fn, onFailure); },
+            withFailureHandler(fn) { return makeRunner(onSuccess, fn); },
+            getPublishers(...a) { call('getPublishers', a, false); },
+            searchCrew(...a) { call('searchCrew', a, false); },
+            renameShip(...a) { call('renameShip', a, true); },
+            deleteShip(...a) { call('deleteShip', a, true); },
+            addCrew(...a) { call('addCrew', a, true); },
+            updateCrew(...a) { call('updateCrew', a, true); },
+            deleteCrew(...a) { call('deleteCrew', a, true); }
+          };
+        }
+        return makeRunner(null, null);
+      })()
+    }
+  };
+}
+
+let timeoutId, allDataCache = [], cachedPublisherNames = [], isNewMode = false;
+let currentShipIndex = null, currentCrewIndex = null;
+let currentOldShipName = "";
+let currentSearchKeyword = "";
+
+const shipColorPalette = [
+  { border: "#059669", badgeBg: "#ecfdf5", badgeText: "#047857" },
+  { border: "#ea580c", badgeBg: "#fff7ed", badgeText: "#c2410c" }
+];
+
+window.onload = function() { 
+  google.script.run.withSuccessHandler(p => { 
+    cachedPublisherNames = p; 
+    updatePublisherSelect(""); 
+  }).getPublishers(); 
+
+  const modal = document.getElementById("editModal");
+  modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+  const renameModal = document.getElementById("renameShipModal");
+  renameModal.addEventListener("click", e => { if (e.target === renameModal) closeRenameShipModal(); });
+};
+
+function updatePublisherSelect(v) {
+  const s = document.getElementById("editPublisher"); 
+  s.innerHTML = '<option value=""></option>';
+  cachedPublisherNames.forEach(n => s.innerHTML += `<option value="${n}" ${n===v?'selected':''}>${n}</option>`);
+}
+
+function search(k){
+  clearTimeout(timeoutId); 
+  const kw = k.trim(); 
+  currentSearchKeyword = kw;
+  
+  if(!kw){ 
+    document.getElementById("result").innerHTML = ""; 
+    updateAddButtonText(""); 
+    return; 
+  }
+
+  updateAddButtonText(kw);
+  
+  timeoutId = setTimeout(() => {
+    const requestedKeyword = kw;
+    google.script.run
+      .withSuccessHandler(data => {
+        if (requestedKeyword === currentSearchKeyword) {
+          showResult(data);
+        }
+      })
+      .withFailureHandler(err => {
+        console.error(err);
+      })
+      .searchCrew(requestedKeyword);
+  }, 250);
+}
+
+function showResult(data){
+  allDataCache = data || []; 
+  let h = ""; 
+  const rawKeyword = document.getElementById("searchInput").value.trim();
+
+  if (allDataCache.length === 0) { 
+    h = `<div class="no-result">Data tidak ditemukan</div>`;
+    document.getElementById("result").innerHTML = h; 
+    updateAddButtonText(rawKeyword);
+    return; 
+  }
+
+  updateAddButtonText("");
+
+  data.forEach((sGroup, sIdx) => {
+    const e = '<span style="color: #cbd5e1;">-</span>';
+    const theme = shipColorPalette[sIdx % shipColorPalette.length];
+
+    const religionBadgeStyle = `background-color: ${theme.badgeBg}; color: ${theme.badgeText}; border: 2px solid ${theme.border};`;
+
+    h += `<div class="ship-card" style="border: 7px solid ${theme.border};">`;
+    h += `  <div class="ship-header-box">`;
+    
+    h += `    <div class="ship-name-row">`;
+    h += `      <div class="ship-name-text">🚢 ${sGroup.ship}</div>`;
+    h += `      <button type="button" class="btn-ship-rename" onclick="openRenameShipModal(${sIdx})"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg></button>`;
+    h += `    </div>`;
+    h += `  </div>`;
+
+    sGroup.crews.forEach((c, cIdx) => {
+      const displayStyle = "none";
+      const arrowClass = "crew-arrow";
+
+      const religionBadgeHeader = c.religion ? `<span class="religion-badge" style="${religionBadgeStyle}">${c.religion}</span>` : '';
+
+      h += `
+        <div class="crew-accordion-item">
+          <div class="crew-bar-header" onclick="toggleCrewAccordion(${sIdx}, ${cIdx})">
+            <div class="crew-bar-left">
+              <span class="crew-number-tag">${cIdx + 1}</span>
+              <span class="crew-name-text">👤 ${c.crew || '( ─── )'}</span>
+            </div>
+            <div class="crew-bar-right">
+              ${religionBadgeHeader}
+              <span class="${arrowClass}" id="arrow-${sIdx}-${cIdx}">▼</span>
+            </div>
+          </div>
+
+          <div class="crew-detail-body" id="body-${sIdx}-${cIdx}" style="display: ${displayStyle};">
+            <div class="info-block"><span class="info-label">🚢 Keberangkatan</span> ${c.departure || e}</div>
+            <div class="info-block"><span class="info-label">💬 Terakhir Bertemu</span> ${c.lastVisit || e}</div>
+            <div class="info-block"><span class="info-label">🗣️ Penyiar</span> ${c.publisher || e}</div>
+            <div class="info-block"><span class="info-label">📝 Catatan</span> ${c.memo || e}</div>
+            <div class="crew-action-row">
+              <button type="button" class="btn-crew-delete" onclick="deleteCrewDirect(${sIdx}, ${cIdx})">🗑️ Hapus</button>
+              <button type="button" class="btn-crew-edit" onclick="openEditModal(${sIdx}, ${cIdx})">✏️ Ubah</button>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    h += `  <button class="btn-add-to-this-ship" onclick="openAddCrewToShipModal(${sIdx})">`;
+    h += `    <span>＋</span> <span>Tambah Crew</span>`;
+    h += `  </button>`;
+    h += `</div>`; 
+  });
+
+  document.getElementById("result").innerHTML = h;
+}
+
+function openRenameShipModal(sIdx) {
+  const shipData = allDataCache[sIdx];
+  if (!shipData) return;
+  currentOldShipName = shipData.ship;
+  document.getElementById("renameShipInput").value = currentOldShipName;
+  document.getElementById("renameShipModal").style.display = "flex";
+}
+
+function closeRenameShipModal() {
+  document.getElementById("renameShipModal").style.display = "none";
+}
+
+function saveShipRename() {
+  const newName = document.getElementById("renameShipInput").value.trim();
+  if (!newName) {
+    showCustomAlert("Nama Kapal tidak boleh kosong!");
+    return;
+  }
+  if (newName === currentOldShipName) {
+    closeRenameShipModal();
+    return;
+  }
+
+  const btn = document.getElementById("btnSaveRenameShip");
+  const delBtn = document.getElementById("btnDeleteShip");
+  btn.disabled = true;
+  if (delBtn) delBtn.disabled = true;
+
+  google.script.run
+    .withSuccessHandler(() => {
+      btn.disabled = false;
+      if (delBtn) delBtn.disabled = false;
+      closeRenameShipModal();
+      
+      const toast = document.getElementById("toastMessage");
+      toast.innerHTML = "✨ Nama Kapal diubah!";
+      toast.style.display = "block";
+      setTimeout(() => {
+        toast.style.display = "none";
+        document.getElementById("searchInput").value = "";
+        search("");
+        toast.innerHTML = "✅ Berhasil disimpan!";
+      }, 1000);
+    })
+    .withFailureHandler(err => {
+      btn.disabled = false;
+      if (delBtn) delBtn.disabled = false;
+      showCustomAlert("Gagal mengubah: " + err.message);
+    })
+    .renameShip(currentOldShipName, newName);
+}
+
+function deleteShipData() {
+  if (!currentOldShipName) return;
+  const targetShip = currentOldShipName;
+
+  document.getElementById("confirmText").innerHTML = `Hapus kapal ini beserta semua crew?<br><span style="font-size:34px; color:#64748b;">🚢 ${targetShip}</span>`;
+
+  const okBtn = document.getElementById("btnConfirmOk");
+  const newOkBtn = okBtn.cloneNode(true);
+  okBtn.parentNode.replaceChild(newOkBtn, okBtn);
+
+  newOkBtn.addEventListener("click", () => {
+    closeCustomConfirm();
+    const delBtn = document.getElementById("btnDeleteShip");
+    const saveBtn = document.getElementById("btnSaveRenameShip");
+    if (delBtn) delBtn.disabled = true;
+    if (saveBtn) saveBtn.disabled = true;
+
+    google.script.run
+      .withSuccessHandler(() => {
+        if (delBtn) delBtn.disabled = false;
+        if (saveBtn) saveBtn.disabled = false;
+        closeRenameShipModal();
+
+        const toast = document.getElementById("toastMessage");
+        toast.innerHTML = "🗑️ Berhasil dihapus!";
+        toast.style.display = "block";
+        setTimeout(() => {
+          toast.style.display = "none";
+          document.getElementById("searchInput").value = "";
+          search("");
+          toast.innerHTML = "✅ Berhasil disimpan!";
+        }, 1000);
+      })
+      .withFailureHandler(err => {
+        if (delBtn) delBtn.disabled = false;
+        if (saveBtn) saveBtn.disabled = false;
+        showCustomAlert("Gagal menghapus: " + err.message);
+      })
+      .deleteShip(targetShip);
+  });
+
+  document.getElementById("customConfirmModal").style.display = "flex";
+}
+
+function updateAddButtonText(keyword) {
+  const btnText = document.getElementById("mainAddBtnText");
+  if (!btnText) return;
+
+  if (keyword) {
+    btnText.textContent = `＋ Tambah "${keyword}" Baru`;
+  } else {
+    btnText.textContent = "＋ Tambah Data Baru";
+  }
+}
+
+function toggleCrewAccordion(sIdx, cIdx) {
+  const body = document.getElementById(`body-${sIdx}-${cIdx}`);
+  const arrow = document.getElementById(`arrow-${sIdx}-${cIdx}`);
+  if (body.style.display === "none") {
+    body.style.display = "block";
+    arrow.classList.add("open");
+  } else {
+    body.style.display = "none";
+    arrow.classList.remove("open");
+  }
+}
+
+function openEditModal(sIdx, cIdx) {
+  isNewMode = false;
+  currentShipIndex = sIdx;
+  currentCrewIndex = cIdx;
+  const c = allDataCache[sIdx].crews[cIdx];
+
+  document.getElementById("modalTitle").textContent = "✏️ Perbarui Data Crew";
+  document.getElementById("editShip").value = c.ship || "";
+  document.getElementById("editCrew").value = c.crew || "";
+  document.getElementById("editDeparture").value = c.departure || "";
+  document.getElementById("editLastVisit").value = c.lastVisit || "";
+  document.getElementById("editReligion").value = c.religion || "";
+  updatePublisherSelect(c.publisher || "");
+  document.getElementById("editMemo").value = c.memo || "";
+
+  document.getElementById("editModal").style.display = "flex";
+  document.querySelector(".modal-content").scrollTop = 0;
+}
+
+function openAddCrewToShipModal(sIdx) {
+  isNewMode = true;
+  const shipName = allDataCache[sIdx].ship;
+
+  document.getElementById("modalTitle").textContent = "✨ Tambah Crew";
+  document.getElementById("editShip").value = shipName;
+  document.getElementById("editCrew").value = "";
+  document.getElementById("editDeparture").value = "";
+  document.getElementById("editLastVisit").value = "";
+  document.getElementById("editReligion").value = "";
+  updatePublisherSelect("");
+  document.getElementById("editMemo").value = "";
+
+  document.getElementById("editModal").style.display = "flex";
+  document.querySelector(".modal-content").scrollTop = 0;
+}
+
+function openAddModal() {
+  isNewMode = true;
+  currentShipIndex = null;
+  currentCrewIndex = null;
+
+  let defaultShip = "";
+  if (allDataCache.length === 0) {
+    defaultShip = document.getElementById("searchInput").value.trim();
+  }
+
+  document.getElementById("modalTitle").textContent = "✨ Tambah Data Baru";
+  document.getElementById("editShip").value = defaultShip;
+  document.getElementById("editCrew").value = "";
+  document.getElementById("editDeparture").value = "";
+  document.getElementById("editLastVisit").value = "";
+  document.getElementById("editReligion").value = "";
+  updatePublisherSelect("");
+  document.getElementById("editMemo").value = "";
+
+  document.getElementById("editModal").style.display = "flex";
+  document.querySelector(".modal-content").scrollTop = 0;
+}
+
+function closeModal() { 
+  document.getElementById("editModal").style.display = "none"; 
+}
+
+function saveData() {
+  let rowIndex = null;
+  if (!isNewMode && currentShipIndex !== null && currentCrewIndex !== null) {
+    rowIndex = allDataCache[currentShipIndex].crews[currentCrewIndex].rowIndex;
+  }
+
+  const d = { 
+    rowIndex: rowIndex,
+    ship: document.getElementById("editShip").value.trim(), 
+    crew: document.getElementById("editCrew").value.trim(), 
+    departure: document.getElementById("editDeparture").value, 
+    lastVisit: document.getElementById("editLastVisit").value, 
+    religion: document.getElementById("editReligion").value, 
+    publisher: document.getElementById("editPublisher").value, 
+    memo: document.getElementById("editMemo").value 
+  };
+
+  if(!d.ship) { 
+    showCustomAlert("Nama Kapal wajib diisi!"); 
+    return; 
+  }
+
+  const btn = document.getElementById("btnSave"); 
+  btn.disabled = true;
+
+  google.script.run
+    .withSuccessHandler(() => { 
+      btn.disabled = false; 
+      closeModal(); 
+
+      const toast = document.getElementById("toastMessage");
+      toast.innerHTML = "✅ Berhasil disimpan!";
+      toast.style.display = "block";
+      setTimeout(() => {
+        toast.style.display = "none";
+        document.getElementById("searchInput").value = "";
+        search("");
+      }, 1000);
+    })
+    .withFailureHandler(e => { 
+      btn.disabled = false; 
+      showCustomAlert(e.message); 
+    })[isNewMode ? "addCrew" : "updateCrew"](d);
+}
+
+function deleteCrewDirect(sIdx, cIdx) {
+  if (!allDataCache[sIdx] || !allDataCache[sIdx].crews[cIdx]) return;
+  const c = allDataCache[sIdx].crews[cIdx];
+
+  document.getElementById("confirmText").innerHTML = `Hapus crew ini?<br><span style="font-size:34px; color:#64748b;">🚢 ${c.ship}<br>👤 ${c.crew || '(Tanpa Nama)'}</span>`;
+
+  const okBtn = document.getElementById("btnConfirmOk");
+  const newOkBtn = okBtn.cloneNode(true);
+  okBtn.parentNode.replaceChild(newOkBtn, okBtn);
+
+  newOkBtn.addEventListener("click", () => {
+    closeCustomConfirm();
+    google.script.run
+      .withSuccessHandler(() => {
+        const toast = document.getElementById("toastMessage");
+        toast.innerHTML = "🗑️ Berhasil dihapus!";
+        toast.style.display = "block";
+        setTimeout(() => {
+          toast.style.display = "none";
+          const currentKw = document.getElementById("searchInput").value;
+          search(currentKw);
+          toast.innerHTML = "✅ Berhasil disimpan!";
+        }, 1000);
+      })
+      .withFailureHandler(e => {
+        showCustomAlert("Gagal menghapus: " + e.message);
+      })
+      .deleteCrew(c);
+  });
+
+  document.getElementById("customConfirmModal").style.display = "flex";
+}
+
+function closeCustomConfirm() {
+  document.getElementById("customConfirmModal").style.display = "none";
+}
+
+function showCustomAlert(msg) {
+  document.getElementById("alertText").textContent = msg;
+  document.getElementById("customAlertModal").style.display = "flex";
+}
+
+function closeCustomAlert() {
+  document.getElementById("customAlertModal").style.display = "none";
+}
+</script>
+</body>
+</html>
