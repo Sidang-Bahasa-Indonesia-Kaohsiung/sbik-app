@@ -17,8 +17,7 @@
 --date-size: 18px;
 --time-size: 13px;
 --ai-color: #00e676;
-}
-html, body {
+}html, body {
 height: 100%;
 width: 100%;
 margin: 0;
@@ -26,17 +25,16 @@ padding: 0;
 overflow: hidden;
 touch-action: manipulation;
 }
+html {
+background: #111;
+}
 body {
 font-family: sans-serif;
 background: #f0f2f5;
-height: 100%;
-position: fixed;
-inset: 0;
-width: 100%;
 }
-@media (display-mode: standalone) {
+@media (display-mode: standalone), (display-mode: fullscreen) {
   html, body {
-    height: 100vh;
+    height: 100vh !important;
   }
 }
 header {
