@@ -1109,19 +1109,6 @@ function setupPenyiarSelect(list) {
       setTimeout(() => setupPenyiarSelect(list), 0);
     } catch(e) {}
   }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    if (canUseGas()) {
-      google.script.run
-        .withSuccessHandler(list => {
-          if (Array.isArray(list) && list.length > 0) {
-            localStorage.setItem(PENYIAR_CACHE_KEY, JSON.stringify(list));
-            setupPenyiarSelect(list);
-          }
-        })
-        .getPenyiarList();
-    }
-  });
 })();
 
 let selectedJoinNames = new Set();
