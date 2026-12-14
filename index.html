@@ -27,11 +27,18 @@ overflow: hidden;
 touch-action: manipulation;
 }
 body {
+body {
 font-family: sans-serif;
 background: #f0f2f5;
-height: 100dvh;
+height: 100%;
 position: fixed;
+inset: 0;
 width: 100%;
+}
+@media (display-mode: standalone) {
+  html, body {
+    height: 100vh;
+  }
 }
 header {
 position: fixed;
@@ -75,11 +82,12 @@ position: fixed;
 bottom: 0 !important;
 left: 0;
 right: 0;
-height: 80px;
+height: max(58px, calc(46px + env(safe-area-inset-bottom)));
 background: #111;
 display: flex;
 z-index: 10000;
-padding-bottom: 0 !important;
+padding-bottom: env(safe-area-inset-bottom) !important;
+box-sizing: border-box;
 border-top: 1px solid #333;
 }
 .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #666; font-size: 10px; cursor: pointer; transition: 0.3s; }
@@ -307,10 +315,10 @@ body.map-open {
   top: 0;
   left: 0;
   right: 0;
-  bottom: 80px;
-  padding-top: env(safe-area-inset-top);
+  bottom: max(58px, calc(46px + env(safe-area-inset-bottom)));
+  padding-top: 0;
   box-sizing: border-box;
-  background: #1a237e;
+  background: #f0f2f5;
   z-index: -1;
   visibility: hidden;
   pointer-events: none;
@@ -628,6 +636,15 @@ function fetchFullDataSilent() {
     .getScheduleData();
 }
 
+function getSafeAreaTopPx() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none;';
+  document.body.appendChild(probe);
+  const h = probe.getBoundingClientRect().height || 0;
+  probe.remove();
+  return h;
+}
+
 window.addEventListener('message', (event) => {
   const mapFrame = document.getElementById('map-frame');
   if (!mapFrame || event.source !== mapFrame.contentWindow) return;
@@ -635,7 +652,7 @@ window.addEventListener('message', (event) => {
 
   if (document.body.classList.contains('map-open')) {
     try {
-      event.source.postMessage({ type: 'mapShown' }, '*');
+      event.source.postMessage({ type: 'mapShown', safeTop: getSafeAreaTopPx() }, '*');
     } catch (e) {}
   }
 
@@ -691,7 +708,7 @@ function preloadMapFrame() {
   if (!mapFrame) return;
   const curSrc = mapFrame.getAttribute('src');
   if (!curSrc || curSrc === 'about:blank') {
-    mapFrame.setAttribute('src', './map.html?v=3');
+    mapFrame.setAttribute('src', './map.html?v=4');
   }
 }
 
@@ -1084,13 +1101,13 @@ function openMap() {
 
   const mapFrame = document.getElementById('map-frame');
   if (mapFrame) {
-    if (mapFrame.getAttribute('src') !== './map.html?v=3') {
-      mapFrame.setAttribute('src', './map.html?v=3');
+    if (mapFrame.getAttribute('src') !== './map.html?v=4') {
+      mapFrame.setAttribute('src', './map.html?v=4');
     }
 
     requestAnimationFrame(() => {
       if (mapFrame.contentWindow) {
-        mapFrame.contentWindow.postMessage({ type: 'mapShown' }, '*');
+        mapFrame.contentWindow.postMessage({ type: 'mapShown', safeTop: getSafeAreaTopPx() }, '*');
         if (latestMapPayload && Array.isArray(latestMapPayload.allPins) && latestMapPayload.allPins.length > 0) {
           mapFrame.contentWindow.postMessage({
             type: 'updatePins',
@@ -1101,7 +1118,7 @@ function openMap() {
     });
   }
 }
-
+ 
 function hideMap() {
  document.body.classList.remove('map-open');
  toggleReportFab(currentCat === 'all');
