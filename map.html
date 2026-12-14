@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Peta SBIK</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Crect width='64' height='64' rx='16'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='64' height='64' fill='%23e0f2fe'/%3E%3Cpath d='M0 44 L64 24 V64 H0 Z' fill='%23bbf7d0'/%3E%3Cpath d='M-4 18 L68 50' stroke='%23ffffff' stroke-width='6'/%3E%3Cpath d='M16 64 L44 0' stroke='%23ffffff' stroke-width='5'/%3E%3C/g%3E%3Cpath d='M32 10 C22.6 10 15 17.6 15 27 C15 39.5 32 54 32 54 C32 54 49 39.5 49 27 C49 17.6 41.4 10 32 10 Z' fill='%23ea4335' stroke='%23ffffff' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='27' r='6.5' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -43,21 +43,46 @@
   92% { transform: translateX(3px); }
 }
 
-body,html{margin:0;height:100%;font-family:sans-serif;overflow:hidden;background:#f0f0f0}
-#map{height:100vh;width:100%;z-index:1}
-:root { --main-width: 260px; }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  inset: 0;
+  font-family: sans-serif;
+  overflow: hidden;
+  background: #f0f0f0;
+}
+#map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+:root { --main-width: min(300px, calc(100vw - 32px)); }
+
+.header-wrapper {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  z-index: 9998;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+}
+.header-wrapper > * { pointer-events: auto; }
 
 .left-action-group {
-  position: fixed;
-  top: calc(15px + env(safe-area-inset-top));
-  left: 15px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  z-index: 9999;
-  pointer-events: none;
+  width: 44px;
+  flex-shrink: 0;
+  align-items: center;
 }
-.left-action-group > * { pointer-events: auto; }
 
 #infoBtn {
   touch-action: none;
@@ -82,13 +107,22 @@ body,html{margin:0;height:100%;font-family:sans-serif;overflow:hidden;background
 }
 .info-btn:active, .plus-form-btn:active, .ship-btn:active { background: #f0f0f0; }
 
-.header-wrapper { position: fixed; top: calc(15px + env(safe-area-inset-top)); left: 0; right: 0; z-index: 9998; display: flex; justify-content: center; align-items: flex-start; pointer-events: none; }
-.header-wrapper > * { pointer-events: auto; }
+.filter-container {
+  flex: 1;
+  min-width: 0;
+  max-width: 280px;
+  position: relative;
+}
+.custom-select { background:#fff; border-radius:20px; padding:10px 14px; text-align:center; font-weight:700; box-shadow:0 4px 15px rgba(0,0,0,.15); cursor:pointer; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 40px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 
-.filter-container { width: var(--main-width); position: relative; }
-.custom-select { background:#fff; border-radius:20px; padding:10px; text-align:center; font-weight:700; box-shadow:0 4px 15px rgba(0,0,0,.15); cursor:pointer; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 40px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
-
-.right-action-group { position: absolute; right: 15px; display: flex; flex-direction: column; gap: 12px; width: 44px; align-items: center; }
+.right-action-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 44px;
+  flex-shrink: 0;
+  align-items: center;
+}
 .search-btn, .draw-toggle-btn { width: 44px; height: 44px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,.15); cursor: pointer; border: none; margin: 0; transition: background 0.2s; }
 .draw-toggle-btn.active-mode { background: #4285F4; }
 .draw-toggle-btn.active-mode svg { stroke: #fff; }
@@ -108,7 +142,7 @@ body,html{margin:0;height:100%;font-family:sans-serif;overflow:hidden;background
 #overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; z-index:9000; }
 .modal {
   position: fixed;
-  top: calc(70px + env(safe-area-inset-top));
+  top: calc(66px + env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
   background: #fff;
@@ -117,7 +151,7 @@ body,html{margin:0;height:100%;font-family:sans-serif;overflow:hidden;background
   border-radius: 20px;
   padding: 20px;
   box-sizing: border-box;
-  max-height: calc(100dvh - 85px - env(safe-area-inset-top));
+  max-height: calc(100% - 82px - env(safe-area-inset-top));
   overflow-y: auto;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
   width: var(--main-width);
@@ -209,11 +243,11 @@ body,html{margin:0;height:100%;font-family:sans-serif;overflow:hidden;background
 #v-alm { background:#f5f5f5; padding:12px; border-radius:8px; margin-bottom:10px; font-size:18px; word-break:break-all; color:#000; border:1px solid #eee; font-weight:900; }
 .gmap-btn { background:#4285F4; color:#fff; font-weight:700; border:none; cursor:pointer; margin-bottom:20px; text-align:center; }
 .save-btn { background:#34A853; color:#fff; padding:15px; border-radius:12px; border:none; font-weight:700; font-size:18px; cursor:pointer; margin-top:10px; box-shadow:0 4px 12px rgba(52,168,83,.3); }
-.fab-group { position:fixed; bottom:25px; z-index:2000; }
+.fab-group { position:fixed; bottom:18px; z-index:2000; }
 .fab { width: 50px; height: 50px; border-radius: 50%; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; transition: transform 0.1s; }
 .fab:active { transform: scale(0.95); }
-.fab-main { right: 15px; background: linear-gradient(90deg, #EA4335 50%, #000 50%); }
-.fab-loc { background:#fff; left:15px; }
+.fab-main { background: linear-gradient(90deg, #EA4335 50%, #000 50%); }
+.fab-loc { background:#fff; }
 .custom-div-icon { background: 0 0; border: none; }
 
 .user-location-icon {
@@ -255,15 +289,11 @@ body,html{margin:0;height:100%;font-family:sans-serif;overflow:hidden;background
 }
 .error-input { border: 2px solid #EA4335 !important; background-color: #fff8f8 !important; animation: shake 0.4s ease-in-out; }
 .plus-modal-large {
-  position: fixed;
-  top: calc(70px + env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
+  position: relative;
   width: var(--main-width);
-  max-width: var(--main-width);
-  max-height: calc(100dvh - 85px - env(safe-area-inset-top));
+  max-width: 100%;
+  max-height: 100%;
   background: #fff;
-  z-index: 11000;
   display: none;
   flex-direction: column;
   border-radius: 20px;
@@ -275,7 +305,7 @@ body,html{margin:0;height:100%;font-family:sans-serif;overflow:hidden;background
 .p-header { background: #4285F4; color: white; padding: 15px; font-weight: bold; text-align: center; font-size: 18px; }
 .p-body { flex-grow: 1; padding: 20px; overflow-y: auto; }
 .p-footer { padding: 15px; display: flex; gap: 10px; background: #f8f9fa; }
-#plus-overlay { position:fixed; inset:0; padding:90px 16px; box-sizing:border-box; background:rgba(0,0,0,0.4); display:none; align-items:center; justify-content:center; z-index:10500; }
+#plus-overlay { position:fixed; inset:0; padding:calc(66px + env(safe-area-inset-top)) 16px 16px; box-sizing:border-box; background:rgba(0,0,0,0.4); display:none; align-items:center; justify-content:center; z-index:10500; }
 
 .copied-toast {
   position: fixed;
@@ -291,11 +321,13 @@ body,html{margin:0;height:100%;font-family:sans-serif;overflow:hidden;background
   font-weight: 700;
   box-shadow: 0 10px 30px rgba(0,0,0,0.25);
   z-index: 12000;
+  visibility: hidden;
   opacity: 0;
   pointer-events: none;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .copied-toast.show {
+  visibility: visible;
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
@@ -404,51 +436,51 @@ body,html{margin:0;height:100%;font-family:sans-serif;overflow:hidden;background
 <body>
 <div id="copied-toast" class="copied-toast">✨ Copied!</div>
 
-<div class="left-action-group">
-  <button id="infoBtn" class="info-btn">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="10"></circle>
-      <line x1="12" y1="16" x2="12" y2="12"></line>
-      <line x1="12" y1="8" x2="12.01" y2="8"></line>
-    </svg>
-  </button>
-
-  <button class="plus-form-btn" onclick="showPlusModal()">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-      <line x1="12" y1="5" x2="12" y2="19"></line>
-      <line x1="5" y1="12" x2="19" y2="12"></line>
-    </svg>
-  </button>
-
-  <button class="ship-btn" onclick="window.open('./pelabuhan.html', '_blank')">
-    <span class="material-symbols-outlined" style="font-size: 24px; color: #666; font-variation-settings: 'wght' 600;">directions_boat</span>
-  </button>
-</div>
-
 <div class="header-wrapper">
-<div class="filter-container">
- <div class="custom-select" id="curD" onclick="tglO()">Yehuwa bersamamu!</div>
- <div class="options-list" id="optL"></div>
- <div id="searchP" class="search-panel">
-   <div class="search-input-wrapper">
-     <input type="text" id="s-input" placeholder="Cari Alamat..." oninput="doSearch()" onkeydown="handleEnter(event)">
-   </div>
-   <div id="s-res" class="search-results"></div>
- </div>
-</div>
+  <div class="left-action-group">
+    <button id="infoBtn" class="info-btn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+    </button>
 
-<div class="right-action-group">
- <button class="search-btn" onclick="tglSearch()">
-   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-     <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-   </svg>
- </button>
- <button id="drawBtn" class="draw-toggle-btn" onclick="tglDraw()">
-   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-     <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
-   </svg>
- </button>
-</div>
+    <button class="plus-form-btn" onclick="showPlusModal()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+
+    <button class="ship-btn" onclick="window.open('./pelabuhan.html', '_blank')">
+      <span class="material-symbols-outlined" style="font-size: 24px; color: #666; font-variation-settings: 'wght' 600;">directions_boat</span>
+    </button>
+  </div>
+
+  <div class="filter-container">
+    <div class="custom-select" id="curD" onclick="tglO()">Yehuwa bersamamu!</div>
+    <div class="options-list" id="optL"></div>
+    <div id="searchP" class="search-panel">
+      <div class="search-input-wrapper">
+        <input type="text" id="s-input" placeholder="Cari Alamat..." oninput="doSearch()" onkeydown="handleEnter(event)">
+      </div>
+      <div id="s-res" class="search-results"></div>
+    </div>
+  </div>
+
+  <div class="right-action-group">
+    <button class="search-btn" onclick="tglSearch()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+    </button>
+    <button id="drawBtn" class="draw-toggle-btn" onclick="tglDraw()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+      </svg>
+    </button>
+  </div>
 </div>
 
 <div id="map"></div>
@@ -588,8 +620,8 @@ body,html{margin:0;height:100%;font-family:sans-serif;overflow:hidden;background
 </div>
 </div>
 
-<div class="fab-group" style="left:20px;"><button class="fab fab-loc" onclick="goL()"><svg width="30" height="30" viewBox="0 0 24 24" fill="#4285F4"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg></button></div>
-<div class="fab-group" style="right:20px;"><button class="fab fab-main" onclick="tglS()"><svg id="fab-i" width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.59 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.41 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button></div>
+<div class="fab-group" style="left:12px;"><button class="fab fab-loc" onclick="goL()"><svg width="30" height="30" viewBox="0 0 24 24" fill="#4285F4"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg></button></div>
+<div class="fab-group" style="right:12px;"><button class="fab fab-main" onclick="tglS()"><svg id="fab-i" width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.59 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.41 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button></div>
 <div id="overlay" onclick="cls()"></div>
 <div id="detP" class="modal">
 <div id="v-alm"></div>
