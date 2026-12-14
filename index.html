@@ -484,9 +484,10 @@ window.onload = () => {
         isFullDataLoaded = true;
       }
 
+      if ((parsed.allPins && parsed.allPins.length > 0) || (parsed.areaData && parsed.areaData.length > 0) || (parsed.penyiarList && parsed.penyiarList.length > 0)) {
+        syncMapData(parsed);
+      }
       if (parsed.penyiarList && parsed.penyiarList.length > 0) {
-        latestMapPayload = latestMapPayload || {};
-        latestMapPayload.penyiarList = parsed.penyiarList;
         setupPenyiarSelect(parsed.penyiarList);
       }
 
@@ -968,7 +969,12 @@ document.body.classList.remove('edit-mode');
 const header = document.getElementById('header');
 if (header) header.classList.remove('editing');
 
-localStorage.setItem(CACHE_KEY, JSON.stringify({schedule: allData}));
+localStorage.setItem(CACHE_KEY, JSON.stringify({
+  schedule: allData,
+  allPins: (latestMapPayload && latestMapPayload.allPins) || [],
+  areaData: (latestMapPayload && latestMapPayload.areaData) || [],
+  penyiarList: (latestMapPayload && latestMapPayload.penyiarList) || []
+}));
 render(currentScrollPos);
 if (changes.length > 0 && canUseGas()) {
  google.script.run
@@ -1004,17 +1010,17 @@ function openMap() {
       mapFrame.setAttribute('src', './map.html');
     }
 
-    setTimeout(() => {
+    requestAnimationFrame(() => {
       if (mapFrame.contentWindow) {
-        mapFrame.contentWindow.postMessage('get_my_location', '*');
-        if (latestMapPayload) {
+        mapFrame.contentWindow.postMessage({ type: 'mapShown' }, '*');
+        if (latestMapPayload && Array.isArray(latestMapPayload.allPins) && latestMapPayload.allPins.length > 0) {
           mapFrame.contentWindow.postMessage({
             type: 'updatePins',
             data: latestMapPayload
           }, '*');
         }
       }
-    }, 1500);
+    });
   }
 }
 
@@ -1058,6 +1064,7 @@ function handleBottomIconTap(cat, el) {
 
   if (alreadySelected) {
     if (cat === 'peta') {
+      fetchFullDataSilent();
       const mapFrame = document.getElementById('map-frame');
       if (mapFrame) {
         mapFrame.src = mapFrame.src;
