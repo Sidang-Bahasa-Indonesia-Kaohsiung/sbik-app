@@ -1790,12 +1790,40 @@ function scheduleFP() {
   });
 }
 
+function rc(d) {
+  if (!d) return false;
+  const t = new Date(d).getTime();
+  return !isNaN(t) && (Date.now() - t) / 864e5 <= 180;
+}
+
+function rcPenolakan(d) {
+  if (!d) return false;
+  const t = new Date(d).getTime();
+  return !isNaN(t) && (Date.now() - t) / 864e5 <= 365;
+}
+
 function fP() {
   const mapEl = document.getElementById('map');
   if (!map || !mLayer || !mapEl || mapEl.clientWidth === 0 || mapEl.clientHeight === 0) return;
   mLayer.clearLayers();
 
-  let filtered = [];
+  if (!Array.isArray(allP) || allP.length === 0) return;
+
+  const bounds = map.getBounds().pad(0.5);
+  const f = allP.filter(p => {
+    const lat = parseFloat(p.lat);
+    const lon = parseFloat(p.lon);
+    if (isNaN(lat) || isNaN(lon)) return false;
+    if (!bounds.contains([lat, lon])) return false;
+
+    if (!p.isUniversity && p.hasil === 'Pindah') return false;
+    if (selD === 'all') return true;
+    if (selD === 'Mes') return !p.isUniversity && p.jenis === 'Mes';
+    if (selD === 'Toko') return !p.isUniversity && p.jenis === 'Toko';
+    return p.isUniversity || p.district === selD;
+  });
+
+  const markers = [];
 
   f.forEach(p => {
     if (p.isUniversity) {
