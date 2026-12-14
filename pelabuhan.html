@@ -720,6 +720,7 @@ let currentOldShipName = "";
 let currentSearchKeyword = "";
 let rawCrewListCache = null;
 let isFetchingCrewList = false;
+let crewLoadCallbacks = [];
 
 const shipColorPalette = [
   { border: "#059669", badgeBg: "#ecfdf5", badgeText: "#047857" },
@@ -731,6 +732,7 @@ function loadAllCrewList(forceRefresh, onDone) {
     if (onDone) onDone(rawCrewListCache);
     return;
   }
+  if (onDone) crewLoadCallbacks.push(onDone);
   if (isFetchingCrewList) return;
   isFetchingCrewList = true;
 
@@ -738,10 +740,12 @@ function loadAllCrewList(forceRefresh, onDone) {
     .withSuccessHandler(rows => {
       isFetchingCrewList = false;
       rawCrewListCache = Array.isArray(rows) ? rows : [];
-      if (onDone) onDone(rawCrewListCache);
+      const cbs = crewLoadCallbacks.splice(0);
+      cbs.forEach(cb => cb(rawCrewListCache));
     })
     .withFailureHandler(err => {
       isFetchingCrewList = false;
+      crewLoadCallbacks = [];
       console.error(err);
     })
     .getAllCrew(!!forceRefresh);
