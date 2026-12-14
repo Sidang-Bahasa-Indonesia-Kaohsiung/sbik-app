@@ -403,6 +403,7 @@ const CACHE_KEY = 'meeting_schedule_data_v2';
 const PENYIAR_CACHE_KEY = 'cached_penyiar_list_v2';
 let isEditMode = false;
 let latestMapPayload = null;
+let mapPayloadVersion = 0;
 let hasInitialScrolled = false;
 let isFullDataLoaded = false;
 
@@ -485,7 +486,7 @@ window.onload = () => {
       }
 
       if ((parsed.allPins && parsed.allPins.length > 0) || (parsed.areaData && parsed.areaData.length > 0) || (parsed.penyiarList && parsed.penyiarList.length > 0)) {
-        syncMapData(parsed);
+        syncMapData(parsed, false);
       }
       if (parsed.penyiarList && parsed.penyiarList.length > 0) {
         setupPenyiarSelect(parsed.penyiarList);
@@ -646,12 +647,15 @@ function manualRefresh(keepCurrentCategory = true) {
    .getScheduleData();
 }
 
-function syncMapData(d) {
+function syncMapData(d, shouldPost = true) {
   latestMapPayload = {
+    _ver: ++mapPayloadVersion,
     allPins: (d && d.allPins) || [],
     areaData: (d && d.areaData) || [],
     penyiarList: (d && d.penyiarList) || []
   };
+
+  if (!shouldPost) return;
 
   const mapFrame = document.getElementById('map-frame');
   if (mapFrame && mapFrame.contentWindow) {
