@@ -1705,7 +1705,68 @@ function startInitialFetch() {
   fetchData(22.65, 120.35);
 }
 
+let isLocating = false;
+
 function goL(isAuto = false) {
+  if (allP.length === 0) {
+    startInitialFetch();
+  }
+
+  if (!navigator.geolocation) {
+    if (!isAuto) showToast("GPS not supported");
+    return;
+  }
+
+  if (isAuto && isLocating) return;
+  isLocating = true;
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      isLocating = false;
+      const lat = pos.coords.latitude;
+      const lon = pos.coords.longitude;
+      const loc = [lat, lon];
+
+      userLocation = { lat: lat, lon: lon };
+
+      if (!uM) {
+        const pIcon = L.divIcon({
+          className: 'user-location-icon',
+          iconSize: [20, 20],
+          iconAnchor: [10, 10]
+        });
+
+        uM = L.marker(loc, { icon: pIcon }).addTo(map);
+      } else {
+        uM.setLatLng(loc);
+      }
+
+      map.setView(loc, 17);
+
+      if (allP.length > 0) {
+        setNearestDistrict(lat, lon);
+      } else if (!isAuto) {
+        fetchData(lat, lon, true);
+      }
+    },
+    (err) => {
+      isLocating = false;
+      console.warn('GPS Error:', err);
+      if (!isAuto) {
+        showToast("⚠️ Gagal dapat lokasi");
+      }
+      if (allP.length === 0) {
+        startInitialFetch();
+      }
+    },
+    {
+      enableHighAccuracy: true,
+      maximumAge: isAuto ? 30000 : 0,
+      timeout: 10000
+    }
+  );
+}
+
 function showToast(message) {
   let toast = document.getElementById("copied-toast");
   if (!toast) return;
@@ -1720,27 +1781,21 @@ function showToast(message) {
   }, 2500);
 }
 
+let _fpRafId = null;
+function scheduleFP() {
+  if (_fpRafId) return;
+  _fpRafId = requestAnimationFrame(() => {
+    _fpRafId = null;
+    fP();
+  });
+}
+
 function fP() {
+  const mapEl = document.getElementById('map');
+  if (!map || !mLayer || !mapEl || mapEl.clientWidth === 0 || mapEl.clientHeight === 0) return;
   mLayer.clearLayers();
 
   let filtered = [];
-  if (selD === 'all') {
-    filtered = allP;
-  } else if (selD === 'Mes') {
-    filtered = allP.filter(p => p.jenis === 'Mes' || p.isUniversity);
-  } else if (selD === 'Toko') {
-    filtered = allP.filter(p => p.jenis === 'Toko' || p.isUniversity);
-  } else {
-    filtered = allP.filter(p => p.district === selD || p.isUniversity);
-  }
-
-  const now = Date.now();
-  const rc = d => d && (now - new Date(d).getTime()) / 864e5 <= 180;
-  const rcPenolakan = d => d && (now - new Date(d).getTime()) / 864e5 <= 365;
-
-  let b = map.getBounds();
-  let f = filtered.filter(p => b.contains([p.lat, p.lon]));
-  let markers = [];
 
   f.forEach(p => {
     if (p.isUniversity) {
