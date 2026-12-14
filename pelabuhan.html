@@ -53,7 +53,7 @@ select {
   background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24"><path fill="%23475569" d="M7 10l5 5 5-5z"/></svg>'); 
   background-repeat: no-repeat; 
   background-position: right 10px center; 
-  background-size: 36px; 
+  background-size: 20px; 
   -webkit-appearance: none; 
   appearance: none; 
 }
@@ -843,12 +843,12 @@ function showResult(data){
 
     const religionBadgeStyle = `background-color: ${theme.badgeBg}; color: ${theme.badgeText}; border: 2px solid ${theme.border};`;
 
-    h += `<div class="ship-card" style="border: 7px solid ${theme.border};">`;
+    h += `<div class="ship-card" style="border: 3px solid ${theme.border};">`;
     h += `  <div class="ship-header-box">`;
     
     h += `    <div class="ship-name-row">`;
     h += `      <div class="ship-name-text">🚢 ${sGroup.ship}</div>`;
-    h += `      <button type="button" class="btn-ship-rename" onclick="openRenameShipModal(${sIdx})"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg></button>`;
+    h += `      <button type="button" class="btn-ship-rename" onclick="openRenameShipModal(${sIdx})"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg></button>`;
     h += `    </div>`;
     h += `  </div>`;
 
@@ -1026,8 +1026,8 @@ function openEditModal(sIdx, cIdx) {
   document.getElementById("modalTitle").textContent = "✏️ Perbarui Data Crew";
   document.getElementById("editShip").value = c.ship || "";
   document.getElementById("editCrew").value = c.crew || "";
-  document.getElementById("editDeparture").value = c.departure || "";
-  document.getElementById("editLastVisit").value = c.lastVisit || "";
+document.getElementById("editDeparture").value = (c.departure || "").replace(/\//g, "-");
+  document.getElementById("editLastVisit").value = (c.lastVisit || "").replace(/\//g, "-");
   document.getElementById("editReligion").value = c.religion || "";
   updatePublisherSelect(c.publisher || "");
   document.getElementById("editMemo").value = c.memo || "";
