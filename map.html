@@ -726,6 +726,8 @@ function init() {
     loadMapCache();
     if (allP.length === 0) {
       startInitialFetch();
+    } else {
+      fetchData(22.65, 120.35);
     }
     if (window.parent === window) {
       goL(true);
