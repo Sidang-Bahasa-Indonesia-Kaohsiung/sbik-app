@@ -1,0 +1,3273 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+<script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,700,0,0" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<style>
+.auto-notice {
+  display: block;
+  color: #d93025;
+  font-size: 11px;
+  margin-top: 4px;
+  font-weight: normal;
+}
+.shake-only {
+  animation: strong-shake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+.error-bg,
+.pink-highlight {
+  background-color: #ffebee !important;
+  border: 2px solid #ff5252 !important;
+}
+
+@keyframes strong-shake {
+  0%, 100% { transform: translateX(0); }
+  12% { transform: translateX(-11px) rotate(-0.8deg); }
+  24% { transform: translateX(11px) rotate(0.8deg); }
+  36% { transform: translateX(-9px) rotate(-0.6deg); }
+  48% { transform: translateX(9px) rotate(0.6deg); }
+  60% { transform: translateX(-6px); }
+  72% { transform: translateX(6px); }
+  84% { transform: translateX(-3px); }
+  92% { transform: translateX(3px); }
+}
+
+body,html{margin:0;height:100%;font-family:sans-serif;overflow:hidden;background:#f0f0f0}
+#map{height:100vh;width:100%;z-index:1}
+:root { --main-width: 260px; }
+
+.left-action-group {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 9999;
+  pointer-events: none;
+}
+.left-action-group > * { pointer-events: auto; }
+
+#infoBtn {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.info-btn, .plus-form-btn, .ship-btn {
+  width: 44px;
+  height: 44px;
+  background: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,.15);
+  cursor: pointer;
+  border: none;
+  transition: background 0.2s;
+  padding: 0;
+}
+.info-btn:active, .plus-form-btn:active, .ship-btn:active { background: #f0f0f0; }
+
+.header-wrapper { position: fixed; top: 15px; left: 0; right: 0; z-index: 9998; display: flex; justify-content: center; align-items: flex-start; pointer-events: none; }
+.header-wrapper > * { pointer-events: auto; }
+
+.filter-container { width: var(--main-width); position: relative; }
+.custom-select { background:#fff; border-radius:20px; padding:10px; text-align:center; font-weight:700; box-shadow:0 4px 15px rgba(0,0,0,.15); cursor:pointer; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 40px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+
+.right-action-group { position: absolute; right: 15px; display: flex; flex-direction: column; gap: 12px; width: 44px; align-items: center; }
+.search-btn, .draw-toggle-btn { width: 44px; height: 44px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,.15); cursor: pointer; border: none; margin: 0; transition: background 0.2s; }
+.draw-toggle-btn.active-mode { background: #4285F4; }
+.draw-toggle-btn.active-mode svg { stroke: #fff; }
+
+#drawOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 8000; display: none; touch-action: none; cursor: crosshair; }
+.draw-side-bar { position: fixed; top: 50%; right: -100px; transform: translateY(-50%); width: 44px; background: rgba(255, 255, 255, 1); box-shadow: 0 4px 20px rgba(0,0,0,0.2); border-radius: 22px; transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 10005; padding: 15px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; box-sizing: border-box; }
+.draw-side-bar.open { right: 15px; }
+.color-dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #eee; cursor: pointer; }
+.color-dot.active { border-color: #333; transform: scale(1.1); }
+.draw-side-bar button { width: 32px; height: 28px; font-size: 8px; border-radius: 6px; cursor: pointer; border: none; font-weight: bold; }
+.search-panel { position: absolute; top: 0; left: 0; width: 100%; background: #fff; border-radius: 20px; display: none; flex-direction: column; z-index: 10000; box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+.search-input-wrapper input { width: 100%; box-sizing: border-box; padding: 10px; border: none; border-radius: 20px; font-size: 16px; height: 40px; text-align: center; font-weight: 700; outline: none !important; }
+.search-results { max-height: 280px; overflow-y: auto; background: #fff; border-radius: 0 0 20px 20px; }
+.search-item { padding: 14px 15px; border-bottom: 1px solid #eee; font-size: 14px; cursor: pointer; line-height: 1.4; text-align: left; }
+.options-list { position:absolute; top:50px; left:0; width:100%; background:#fff; border-radius:15px; display:none; max-height:86vh; overflow-y:auto; box-shadow:0 8px 25px rgba(0,0,0,.3); z-index:10000; }
+.option-item { padding:18px; border-bottom:1px solid #eee; text-align:center; font-size:18px; cursor:pointer; font-weight:700; font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif; }
+#overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; z-index:9000; }
+.modal {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  z-index: 11000;
+  display: none;
+  border-radius: 20px;
+  padding: 20px;
+  box-sizing: border-box;
+  max-height: calc(100dvh - 85px);
+  overflow-y: auto;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+  width: var(--main-width);
+}
+.form-group { margin-bottom:15px; }
+.form-group label {
+  display:block;
+  font-weight:700;
+  margin-bottom:6px;
+  font-size:14px;
+  color:#333;
+}
+.form-group input,
+.form-group select,
+.gmap-btn,
+.save-btn {
+  width: 100% !important;
+  box-sizing: border-box;
+  display: block;
+  height: 46px !important;
+  min-height: 46px !important;
+  max-height: 46px !important;
+  padding: 12px 10px !important;
+  margin: 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  outline: none;
+  font-size: 16px;
+  line-height: 20px !important;
+  font-family: sans-serif;
+}
+.form-group textarea {
+  width: 100% !important;
+  box-sizing: border-box;
+  display: block;
+  padding: 12px 10px;
+  margin: 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  outline: none;
+  font-size: 16px;
+  font-family: sans-serif;
+}
+.form-group select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #666 50%),
+    linear-gradient(135deg, #666 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% - 3px),
+    calc(100% - 12px) calc(50% - 3px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 32px !important;
+}
+.form-group select.is-placeholder {
+  color: #1a73e8 !important;
+}
+
+.date-input {
+  padding-right: 40px !important;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: calc(100% - 12px) center;
+  background-size: 18px 18px;
+}
+.no-icon {
+  background-image: none !important;
+  padding-right: 10px !important;
+}
+.flatpickr-calendar {
+  font-family: sans-serif;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.18);
+}
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange {
+  background: #1a73e8;
+  border-color: #1a73e8;
+}
+.flatpickr-input[readonly] {
+  background-color: #fff;
+}
+#v-alm { background:#f5f5f5; padding:12px; border-radius:8px; margin-bottom:10px; font-size:18px; word-break:break-all; color:#000; border:1px solid #eee; font-weight:900; }
+.gmap-btn { background:#4285F4; color:#fff; font-weight:700; border:none; cursor:pointer; margin-bottom:20px; text-align:center; }
+.save-btn { background:#34A853; color:#fff; padding:15px; border-radius:12px; border:none; font-weight:700; font-size:18px; cursor:pointer; margin-top:10px; box-shadow:0 4px 12px rgba(52,168,83,.3); }
+.fab-group { position:fixed; bottom:25px; z-index:2000; }
+.fab { width: 50px; height: 50px; border-radius: 50%; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; transition: transform 0.1s; }
+.fab:active { transform: scale(0.95); }
+.fab-main { right: 15px; background: linear-gradient(90deg, #EA4335 50%, #000 50%); }
+.fab-loc { background:#fff; left:15px; }
+.custom-div-icon { background: 0 0; border: none; }
+
+.user-location-icon {
+  width: 20px !important;
+  height: 20px !important;
+  background: #A334A1 !important;
+  border: 2px solid #fff !important;
+  border-radius: 50% !important;
+  box-shadow: 0 0 6px rgba(163,52,161,.5) !important;
+  box-sizing: border-box !important;
+  position: relative;
+}
+.user-location-icon::after {
+  content: '';
+  position: absolute;
+  top: -2px; left: -2px; right: -2px; bottom: -2px;
+  border-radius: 50%;
+  border: 2px solid #A334A1;
+  animation: pulse-ring 2s infinite ease-out;
+  box-sizing: border-box;
+}
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0; }
+  30% { opacity: 0.7; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+.error-input { border: 2px solid #EA4335 !important; background-color: #fff8f8 !important; animation: shake 0.4s ease-in-out; }
+
+.plus-modal-large {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--main-width);
+  max-width: var(--main-width);
+  max-height: calc(100dvh - 85px);
+  background: #fff;
+  z-index: 11000;
+  display: none;
+  flex-direction: column;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.p-header { background: #4285F4; color: white; padding: 15px; font-weight: bold; text-align: center; font-size: 18px; }
+.p-body { flex-grow: 1; padding: 20px; overflow-y: auto; }
+.p-footer { padding: 15px; display: flex; gap: 10px; background: #f8f9fa; }
+#plus-overlay { position:fixed; inset:0; padding:90px 16px; box-sizing:border-box; background:rgba(0,0,0,0.4); display:none; align-items:center; justify-content:center; z-index:10500; }
+
+.copied-toast {
+  position: fixed;
+  top: 75px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 9999px;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  z-index: 12000;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.copied-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.gmap-compact-popup .leaflet-popup-content-wrapper {
+  padding: 0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.2) !important;
+}
+.gmap-compact-popup .leaflet-popup-content {
+  margin: 4px !important;
+  width: auto !important;
+  line-height: 1 !important;
+}
+.gmap-popup-card {
+  cursor: pointer;
+  text-align: center;
+  user-select: none;
+}
+.gmap-popup-btn {
+  background: #1a73e8;
+  color: #fff;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(26,115,232,0.3);
+}
+.gmap-popup-btn:active {
+  background: #1557b0;
+}
+
+.gmap-pin-container {
+  position: relative;
+  width: 44px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gmap-pin-badge {
+  font-size: 40px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.35));
+  transition: transform 0.18s cubic-bezier(0.18, 0.89, 0.32, 1.28), filter 0.18s ease;
+  user-select: none;
+  pointer-events: auto;
+  cursor: grab;
+}
+.gmap-pin-target-dot {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 50%;
+  transition: all 0.18s ease;
+  pointer-events: none;
+}
+.is-dragging .gmap-pin-badge {
+  transform: translateY(-38px) scale(1.25);
+  filter: drop-shadow(0 14px 16px rgba(0,0,0,0.45));
+  cursor: grabbing;
+}
+.is-dragging .gmap-pin-target-dot {
+  width: 22px;
+  height: 22px;
+  bottom: -9px;
+  background: rgba(26, 115, 232, 0.2);
+  border: 2px solid #1a73e8;
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(26, 115, 232, 0.7);
+}
+.is-dragging .gmap-pin-target-dot::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 4px;
+  background: #1a73e8;
+  border-radius: 50%;
+}
+
+.ag-district-option {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.ag-district-option:hover,
+.ag-district-option:active {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+}
+</style>
+</head>
+<body>
+<div id="copied-toast" class="copied-toast">✨ Copied!</div>
+
+<div class="left-action-group">
+  <button id="infoBtn" class="info-btn">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="16" x2="12" y2="12"></line>
+      <line x1="12" y1="8" x2="12.01" y2="8"></line>
+    </svg>
+  </button>
+
+  <button class="plus-form-btn" onclick="showPlusModal()">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+  </button>
+
+  <button class="ship-btn" onclick="window.open('./pelabuhan.html', '_blank')">
+    <span class="material-symbols-outlined" style="font-size: 24px; color: #666; font-variation-settings: 'wght' 600;">directions_boat</span>
+  </button>
+</div>
+
+<div class="header-wrapper">
+<div class="filter-container">
+ <div class="custom-select" id="curD" onclick="tglO()">Yehuwa bersamamu!</div>
+ <div class="options-list" id="optL"></div>
+ <div id="searchP" class="search-panel">
+   <div class="search-input-wrapper">
+     <input type="text" id="s-input" placeholder="Cari Alamat..." oninput="doSearch()" onkeydown="handleEnter(event)">
+   </div>
+   <div id="s-res" class="search-results"></div>
+ </div>
+</div>
+
+<div class="right-action-group">
+ <button class="search-btn" onclick="tglSearch()">
+   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+     <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+   </svg>
+ </button>
+ <button id="drawBtn" class="draw-toggle-btn" onclick="tglDraw()">
+   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+   </svg>
+ </button>
+</div>
+</div>
+
+<div id="map"></div>
+<div id="drawOverlay"></div>
+<div id="drawSideBar" class="draw-side-bar">
+<div class="color-dot active" style="background:#000000" onclick="setDrawCol('#000000',this)"></div> <div class="color-dot" style="background:#4285F4" onclick="setDrawCol('#4285F4',this)"></div> <div class="color-dot" style="background:#EA4335" onclick="setDrawCol('#EA4335',this)"></div> <div class="color-dot" style="background:#A334A1" onclick="setDrawCol('#A334A1',this)"></div> <div class="color-dot" style="background:#FF9F43" onclick="setDrawCol('#FF9F43',this)"></div> <div class="color-dot" style="background:#34A853" onclick="setDrawCol('#34A853',this)"></div> <div class="color-dot" style="background:#8B4513" onclick="setDrawCol('#8B4513',this)"></div> <hr style="width:60%; border:0; border-top:1px solid #eee; margin: 3px 0;">
+<button onclick="undoDraw()" style="background:#FFF9C4; color:#333; border:1px solid #e6a800; display:flex; align-items:center; justify-content:center; width: 28px; height: 28px; border-radius: 6px;">
+<span class="material-symbols-outlined" style="font-size:18px; font-variation-settings: 'wght' 700;">undo</span>
+</button>
+<button onclick="clrDraw()" style="background:#EA4335; color:#fff; border:none; display:flex; align-items:center; justify-content:center; width: 28px; height: 28px; border-radius: 6px;">
+<span class="material-symbols-outlined" style="font-size:18px; font-variation-settings: 'wght' 700;">delete_forever</span>
+</button>
+</div>
+
+<div id="news-overlay" onclick="closeNews()" style="display:none; position:fixed; inset:0; padding:24px 22px; box-sizing:border-box; background:rgba(0,0,0,0.6); z-index:20000; align-items:center; justify-content:center;">
+<div id="news-content" onclick="event.stopPropagation()" style="background:#fff; width:100%; max-width:440px; border-radius:20px; padding:0; text-align:left; box-shadow:0 10px 30px rgba(0,0,0,0.5); max-height:calc(100dvh - 48px); overflow:hidden; font-family: 'Hiragino Maru Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif; display:flex; flex-direction:column;">
+<div style="display: flex; border-bottom: 2px solid #1a73e8; background: #f8f9fa;">
+<button class="tab-btn active" onclick="openTab(event, 'lang-id')" style="flex:1; padding:15px 5px; border:none; background:none; cursor:pointer; font-weight:bold; color:#1a73e8; border-bottom:3px solid #1a73e8; font-size:14px;">Indo</button>
+<button class="tab-btn" onclick="openTab(event, 'lang-zh')" style="flex:1; padding:15px 5px; border:none; background:none; cursor:pointer; font-weight:bold; color:#666; font-size:14px;">中文</button>
+<button class="tab-btn" onclick="openTab(event, 'lang-jp')" style="flex:1; padding:15px 5px; border:none; background:none; cursor:pointer; font-weight:bold; color:#666; font-size:14px;">日本語</button>
+<button class="tab-btn" onclick="openTab(event, 'lang-en')" style="flex:1; padding:15px 5px; border:none; background:none; cursor:pointer; font-weight:bold; color:#666; font-size:14px;">English</button>
+</div>
+<div id="tab-container" style="padding:20px 20px 8px 20px; overflow-y:auto; flex-grow:1; font-size:14px; line-height:1.6; color:#333;">
+
+<div id="lang-id" class="tab-content" style="display:flex; flex-direction:column; min-height:100%;">
+<div style="background:#ffffff; padding:12px; border-radius:12px; border:1px solid #e5e7eb; color:#333; line-height:1.5;">
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">📍 Alamat di bagian atas Layar Pop-up</b><br>Beri tahu kami jika posisi pin jauh dari lokasi asli.</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">💬 Catatan</b><br>Tulis info untuk penyiar berikutnya atau petunjuk arah. Hanya info terbaru yang disimpan.</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">📝 Hasil</b><br>
+・<b>Tidak Ada</b>：Titip publikasi ke pemilik rumah jika perlu, tulis detail di Catatan.<br>
+・<b>Bertemu</b>：Termasuk penolakan sopan (meski belum bertemu orang Indo). Pin jadi merah, dikecualikan 180 hari.<br>
+・<b>Penolakan</b>：Penolakan keras. Otomatis perbarui tanggal, tampilkan "🚫", dikecualikan 365 hari.<br>
+・<b>Pindah</b>：Termasuk "tidak perlu dikunjungi lagi", warga asing non-Indo, atau alamat ganda (tulis alasan di Catatan). Pin hilang otomatis tapi data tetap tersimpan.</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">🗓️ Tanggal Terakhir Bertemu &amp; Kunjungan</b><br>Diperbarui otomatis; biasanya tidak perlu diubah manual.</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">🎨 Keterangan Warna Penanda Peta</b><br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#4285F4" stroke="#fff" stroke-width="1.5"/></svg>：Belum/lama tidak dikunjungi (&gt;180 hari).<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#FBBC05" stroke="#fff" stroke-width="1.5"/></svg>：Dikunjungi (&le;180 hari), belum bertemu.<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#EA4335" stroke="#fff" stroke-width="1.5"/></svg>：Sudah bertemu (&le;180 hari).<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#000000" stroke="#fff" stroke-width="1.5"/></svg>：Kunjungan Kembali / Pelajar Alkitab.</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">📐 Keterangan</b><br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#666" stroke="#fff" stroke-width="1.5"/></svg>：Rumah<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><rect x="2" y="2" width="20" height="20" fill="#666" stroke="#fff" stroke-width="1.5"/></svg>：Mes<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><path d="M12 1.5 L22.5 22 L1.5 22 Z" fill="#666" stroke="#fff" stroke-width="1.5"/></svg>：Toko<br>
+<svg width="20" height="20" viewBox="0 0 28 28" style="vertical-align:-4px;"><circle cx="14" cy="14" r="12.5" fill="none" stroke="#2E7D32" stroke-width="2"/><circle cx="14" cy="14" r="10.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="14" cy="14" r="8.5" fill="#2E7D32" stroke="#fff" stroke-width="1.5"/></svg>：Universitas</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">👤 Penyiar</b><br>Simpan nama untuk kunjungan kembali/pelajar Alkitab (pin jadi <b>hitam</b>).</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">🔄 Hapus Nama Anda</b><br>① Pilih "Bertemu" di Hasil.<br>② Ubah tanggal jika perlu.<br>③ Kembalikan nama ke "-- Pilih --" lalu simpan.</p>
+<p style="margin:0;"><b style="font-size:1.16em; color:#4A148C;">⚠️ Perhatian Khusus</b><br>Jika ada penolakan, beri jeda minimal 1 tahun dan catat sikap/reaksi penghuni dengan jelas.</p>
+</div>
+<p style="text-align:center; font-weight:bold; color:#1a73e8; margin:16px 0 8px 0; font-size:16px; white-space:nowrap;">Semoga menikmati sukacita pelayanan!</p>
+</div>
+
+<div id="lang-zh" class="tab-content" style="display:none; flex-direction:column; min-height:100%;">
+<div style="background:#ffffff; padding:12px; border-radius:12px; border:1px solid #e5e7eb; color:#333; line-height:1.5;">
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">📍 彈出視窗最上方的地址</b><br>若圖釘位置與實際位置偏差明顯，請告知。</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">💬 Catatan（備註）</b><br>填寫有助於下次傳道員的資訊或找路說明。僅儲存最新資訊。</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">📝 Hasil（結果）</b><br>
+・<b>Tidak Ada</b>：若請屋主轉交出版物，必要時請在備註說明。<br>
+・<b>Bertemu</b>：包含禮貌婉拒（即使尚未見到印尼人）。圖釘變紅，180 天內排除拜訪。<br>
+・<b>Penolakan</b>：強烈拒絕。自動更新日期並顯示「🚫」，365 天內排除拜訪。<br>
+・<b>Pindah</b>：包含「不需再拜訪」、非印尼籍外國人或重複地址（請在備註註明原因）。圖釘自動消失但保留記錄。</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">🗓️ 最後見面與最後拜訪日期</b><br>系統自動更新，通常無需手動修改。</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">🎨 地圖標記顏色說明</b><br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#4285F4" stroke="#fff" stroke-width="1.5"/></svg>：尚未或超過 180 天未拜訪。<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#FBBC05" stroke="#fff" stroke-width="1.5"/></svg>：180 天內已拜訪但未見面。<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#EA4335" stroke="#fff" stroke-width="1.5"/></svg>：180 天內已見面。<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#000000" stroke="#fff" stroke-width="1.5"/></svg>：續訪／聖經課程。</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">📐 圖形說明</b><br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#666" stroke="#fff" stroke-width="1.5"/></svg>：住家<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><rect x="2" y="2" width="20" height="20" fill="#666" stroke="#fff" stroke-width="1.5"/></svg>：宿舍<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><path d="M12 1.5 L22.5 22 L1.5 22 Z" fill="#666" stroke="#fff" stroke-width="1.5"/></svg>：商店<br>
+<svg width="20" height="20" viewBox="0 0 28 28" style="vertical-align:-4px;"><circle cx="14" cy="14" r="12.5" fill="none" stroke="#2E7D32" stroke-width="2"/><circle cx="14" cy="14" r="10.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="14" cy="14" r="8.5" fill="#2E7D32" stroke="#fff" stroke-width="1.5"/></svg>：大學</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">👤 Penyiar（傳道員）</b><br>續訪或聖經課程請儲存名字，標記會變為<b>黑色</b>。</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">🔄 解除自己的名字</b><br>①「Hasil」選「Bertemu」。<br>② 必要時修改日期。<br>③ 名字改回「-- Pilih --」並儲存。</p>
+<p style="margin:0;"><b style="font-size:1.16em; color:#4A148C;">⚠️ 特別注意事項</b><br>若曾拒絕，請至少間隔 1 年再拜訪，並詳細記錄住戶的反應與態度。</p>
+</div>
+<p style="text-align:center; font-weight:bold; color:#1a73e8; margin:16px 0 8px 0; font-size:16px; white-space:nowrap;">願大家享受傳道的喜樂！</p>
+</div>
+
+<div id="lang-jp" class="tab-content" style="display:none; flex-direction:column; min-height:100%;">
+<div style="background:#ffffff; padding:12px; border-radius:12px; border:1px solid #e5e7eb; color:#333; line-height:1.5;">
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">📍 ポップアップ最上部の住所</b><br>ピンの位置が実際の場所と大きく異なる場合はお知らせください。</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">💬 Catatan（備考）</b><br>次の伝道者に役立つ情報や道案内を記入してください。最新情報のみ保存されます。</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">📝 Hasil（結果）</b><br>
+・<b>Tidak Ada</b>：家の方に文書を託す場合、必要なら備考に詳細を記入。<br>
+・<b>Bertemu</b>：穏やかな拒否も含む（インドネシア人に会えていなくても）。ピンが赤になり、180日間訪問対象外。<br>
+・<b>Penolakan</b>：強い拒否。日付を自動更新し「🚫」を表示、365日間訪問対象外。<br>
+・<b>Pindah</b>：「再訪問不要」も含む。インドネシア人以外の外国人や重複住所も含む（備考に理由を記入）。ピンは自動で消えますが記録は残ります。</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">🗓️ 最後に会った日・最後に訪問した日</b><br>自動更新されるため、通常は手動修正不要です。</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">🎨 地図標記の色の説明</b><br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#4285F4" stroke="#fff" stroke-width="1.5"/></svg>：未訪問、または180日以上未訪問。<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#FBBC05" stroke="#fff" stroke-width="1.5"/></svg>：180日以内に訪問したが未面会。<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#EA4335" stroke="#fff" stroke-width="1.5"/></svg>：180日以内に面会済み。<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#000000" stroke="#fff" stroke-width="1.5"/></svg>：再訪問／聖書レッスン。</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">📐 形状説明</b><br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#666" stroke="#fff" stroke-width="1.5"/></svg>：家<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><rect x="2" y="2" width="20" height="20" fill="#666" stroke="#fff" stroke-width="1.5"/></svg>：宿舎<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><path d="M12 1.5 L22.5 22 L1.5 22 Z" fill="#666" stroke="#fff" stroke-width="1.5"/></svg>：店舗<br>
+<svg width="20" height="20" viewBox="0 0 28 28" style="vertical-align:-4px;"><circle cx="14" cy="14" r="12.5" fill="none" stroke="#2E7D32" stroke-width="2"/><circle cx="14" cy="14" r="10.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="14" cy="14" r="8.5" fill="#2E7D32" stroke="#fff" stroke-width="1.5"/></svg>：大学</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">👤 Penyiar（伝道者）</b><br>再訪問や聖書レッスンは名前を保存するとピンが<b>黒色</b>になります。</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">🔄 自分の名前を解除する</b><br>①「Hasil」で「Bertemu」を選択。<br>② 必要なら日付を修正。<br>③ 名前を「-- Pilih --」に戻して保存。</p>
+<p style="margin:0;"><b style="font-size:1.16em; color:#4A148C;">⚠️ 特別注意事項</b><br>拒否があった場合は少なくとも1年空けてから再訪問し、住人の反応や態度を詳しく記録してください。</p>
+</div>
+<p style="text-align:center; font-weight:bold; color:#1a73e8; margin:16px 0 8px 0; font-size:16px; white-space:nowrap;">伝道活動を楽しんでください！</p>
+</div>
+
+<div id="lang-en" class="tab-content" style="display:none; flex-direction:column; min-height:100%;">
+<div style="background:#ffffff; padding:12px; border-radius:12px; border:1px solid #e5e7eb; color:#333; line-height:1.5;">
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">📍 Address at the top of the Pop-up</b><br>Let us know if the pin is far from the actual location.</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">💬 Catatan (Notes)</b><br>Add tips for the next publisher or directions. Only the latest info is saved.</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">📝 Hasil (Result)</b><br>
+・<b>Tidak Ada</b>: If leaving literature with the householder, add details in Notes if needed.<br>
+・<b>Bertemu</b>: Includes polite refusal (even if no Indonesian met yet). Pin turns red; excluded for 180 days.<br>
+・<b>Penolakan</b>: Strong refusal. Updates dates &amp; shows "🚫"; excluded for 365 days.<br>
+・<b>Pindah</b>: Includes "no need to visit again," non-Indonesian residents, or duplicates (note reason in Notes). Pin disappears automatically while data is kept.</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">🗓️ Last Met &amp; Last Visit Date</b><br>Updated automatically; manual edits are usually not needed.</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">🎨 Map Marker Color Legend</b><br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#4285F4" stroke="#fff" stroke-width="1.5"/></svg>：Not visited or &gt;180 days since visit.<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#FBBC05" stroke="#fff" stroke-width="1.5"/></svg>：Visited (&le;180 days), not met.<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#EA4335" stroke="#fff" stroke-width="1.5"/></svg>：Met (&le;180 days).<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#000000" stroke="#fff" stroke-width="1.5"/></svg>：Return Visit / Bible Study.</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">📐 Shape Legend</b><br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><circle cx="12" cy="12" r="10.5" fill="#666" stroke="#fff" stroke-width="1.5"/></svg>：House<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><rect x="2" y="2" width="20" height="20" fill="#666" stroke="#fff" stroke-width="1.5"/></svg>：Mes / Dormitory<br>
+<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px;"><path d="M12 1.5 L22.5 22 L1.5 22 Z" fill="#666" stroke="#fff" stroke-width="1.5"/></svg>：Shop<br>
+<svg width="20" height="20" viewBox="0 0 28 28" style="vertical-align:-4px;"><circle cx="14" cy="14" r="12.5" fill="none" stroke="#2E7D32" stroke-width="2"/><circle cx="14" cy="14" r="10.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="14" cy="14" r="8.5" fill="#2E7D32" stroke="#fff" stroke-width="1.5"/></svg>：University</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">👤 Penyiar (Publisher)</b><br>Save name for return visits/Bible studies; pin turns <b>black</b>.</p>
+<p style="margin:0 0 12px 0;"><b style="font-size:1.16em; color:#4A148C;">🔄 Remove Your Name</b><br>① Select "Bertemu" in Hasil.<br>② Edit dates if needed.<br>③ Set name back to "-- Pilih --" and save.</p>
+<p style="margin:0;"><b style="font-size:1.16em; color:#4A148C;">⚠️ Special Precautions</b><br>If refused, wait at least 1 year before revisiting and record the resident's reaction and attitude in detail.</p>
+</div>
+<p style="text-align:center; font-weight:bold; color:#1a73e8; margin:16px 0 8px 0; font-size:16px; white-space:nowrap;">Enjoy your ministry!</p>
+</div>
+
+</div>
+<div style="padding:10px 15px; border-top:1px solid #eee; background: white;">
+<button onclick="closeNews()" style="width:100%; background:#1a73e8; color:#fff; border:none; padding:10px 14px; border-radius:10px; font-weight:700; cursor:pointer; font-size:15px;">Siap!🫡</button>
+</div>
+</div>
+</div>
+
+<div class="fab-group" style="left:20px;"><button class="fab fab-loc" onclick="goL()"><svg width="30" height="30" viewBox="0 0 24 24" fill="#4285F4"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg></button></div>
+<div class="fab-group" style="right:20px;"><button class="fab fab-main" onclick="tglS()"><svg id="fab-i" width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.59 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.41 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button></div>
+<div id="overlay" onclick="cls()"></div>
+<div id="detP" class="modal">
+<div id="v-alm"></div>
+<button id="gm-l" class="gmap-btn">Google Maps</button>
+ <div class="form-group">
+  <label>💬 Catatan</label>
+  <textarea id="i-c" rows="4"></textarea>
+</div>
+
+<div class="form-group">
+  <label>📝 Hasil <span style="color:red">*</span></label>
+  <select id="i-h">
+    <option value="">-- Pilih --</option>
+    <option value="Bertemu">Bertemu</option>
+    <option value="Tidak">Tidak Ada</option>
+    <option value="Pindah">Pindah</option>
+    <option value="Penolakan">Penolakan</option>
+  </select>
+  <div style="margin-top: 8px; font-size: 14px; color: #5f6368;">Hari ini: <span id="display-today-simple" style="font-weight: bold; color: #1a73e8;"></span></div>
+</div>
+
+<div class="form-group">
+ <label>🗓️ Tanggal Terakhir Bertemu</label>
+ <input type="text" id="i-tb" class="date-input" placeholder="yyyy-mm-dd" readonly>
+ <span class="auto-notice">※Otomatis</span>
+</div>
+
+<div class="form-group">
+<label id="i-tk-label-text">🗓️ Tanggal Terakhir Kunjungan</label>
+ <input type="text" id="i-tk" class="date-input no-icon" placeholder="yyyy-mm-dd" readonly>
+ <span class="auto-notice">※Otomatis</span>
+</div>
+
+<div class="form-group"><label>🌐 Agama</label><select id="i-a"><option value="">-- Pilih --</option><option value="M">M</option><option value="K">K</option><option value="Lain">Lain-lain</option></select></div>
+<div class="form-group"><label>🏢 Jenis Bangunan <span style="color:red">*</span></label><select id="i-j"><option value="">-- Pilih --</option><option value="Rumah">Rumah</option><option value="Mes">Mes</option><option value="Toko">Toko</option></select></div>
+<div class="form-group" style="position:relative;">
+  <label>👤 Penyiar</label>
+  <div id="det-penyiar-trigger" onclick="toggleDetPenyiarDropdown()" style="width:100%; height:46px; padding:12px 10px; border:1px solid #ccc; border-radius:8px; background:#fff; font-size:16px; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+    <span id="det-penyiar-label" style="color:#1a73e8;">-- Pilih --</span>
+    <span style="color:#666; font-size:12px;">▼</span>
+  </div>
+  <select id="i-p" style="display:none !important;"></select>
+  <div id="det-penyiar-dropdown" style="display:none; border:1px solid #ccc; border-radius:8px; background:#fff; margin-top:4px; box-shadow:0 6px 18px rgba(0,0,0,0.15); overflow:hidden;">
+    <input type="text" id="det-penyiar-search" placeholder="Cari penyiar..." oninput="renderDetPenyiarList()" style="height:38px !important; min-height:38px !important; max-height:38px !important; padding:6px 10px !important; border:none !important; border-bottom:1px solid #eee !important; border-radius:0 !important; font-size:16px;">
+    <div id="det-penyiar-list-items" style="max-height:170px; overflow-y:auto; -webkit-overflow-scrolling:touch;"></div>
+  </div>
+</div>
+<button id="b-sv" class="save-btn" onclick="sv()">SIMPAN DATA</button>
+<button onclick="cls()" style="width:100%; border:none; background:0 0; color:#777; margin-top:18px; padding:6px 0; font-size:19px; font-weight:700;">Tutup</button>
+</div>
+
+<script>
+// ★ ステップ1で作った新しいGASのURLをここに貼ってください ★
+const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzRFQW7Aaq-iiSyUs2TvofE4CDaaaQ0zHMgAVnb9f4TpL3Za3sczZZfY8c8RwEC-qHa/exec";
+
+if (typeof window.google === 'undefined') {
+  window.google = {
+    script: {
+      run: (() => {
+        function makeRunner(onSuccess, onFailure) {
+          const call = (action, args, isPost) => {
+            const url = isPost
+              ? GAS_API_URL
+              : `${GAS_API_URL}?action=${encodeURIComponent(action)}&args=${encodeURIComponent(JSON.stringify(args))}`;
+            const options = isPost
+              ? {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify({ action, args }),
+                  redirect: 'follow'
+                }
+              : { method: 'GET', redirect: 'follow' };
+            fetch(url, options)
+              .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+              .then(json => { if (!json.ok) throw new Error(json.error || 'GAS Error'); if (onSuccess) onSuccess(json.data); })
+              .catch(err => { console.error('GAS API Error:', err); if (onFailure) onFailure(err); });
+          };
+          return {
+            withSuccessHandler(fn) { return makeRunner(fn, onFailure); },
+            withFailureHandler(fn) { return makeRunner(onSuccess, fn); },
+            getInitialData(...a) { call('getInitialData', a, false); },
+            getData(...a) { call('getData', a, false); },
+            updateSpreadsheet(...a) { call('updateSpreadsheet', a, true); },
+            saveNewAddress(...a) { call('saveNewAddress', a, true); }
+          };
+        }
+        return makeRunner(null, null);
+      })()
+    }
+  };
+}
+
+let map;
+let mLayer;
+let allP = [];
+let uM = null;
+let selD = 'all';
+let hSp = false;
+let isFirstDataLoad = true;
+let initialFetchStarted = false;
+let userLocation = null;
+let cur;
+let origTB, origTK;
+
+let dIsActive = false, dCol = '#000000', dPoints = [], dTempLine = null, dLayerGroup;
+
+function init() {
+  try {
+    const msgs = ["Yehuwa bersamamu!", "Kalianlah saksi-saksi-Ku!", "Yesus selalu menyertai kita!", "Tidak tahu mana yg tumbuh"];
+    const curD = document.getElementById('curD');
+    if(curD) curD.innerText = msgs[Math.floor(Math.random() * msgs.length)];
+
+    map = L.map('map', {zoomControl: false, preferCanvas: true, tap: false, doubleClickZoom: false, maxZoom: 22}).setView([22.65, 120.35], 11);
+    setupDoubleTapGmap();
+    L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}', {
+      attribution: '© <a href="https://maps.nlsc.gov.tw/">内政部地政司</a>',
+      maxNativeZoom: 19,
+      maxZoom: 22,
+      minZoom: 1
+    }).addTo(map);
+
+    mLayer = L.markerClusterGroup({
+      maxClusterRadius: 10, spiderfyOnMaxZoom: true, showCoverageOnHover: false, zoomToBoundsOnClick: false,
+      iconCreateFunction: function(cluster) {
+        const markers = cluster.getAllChildMarkers();
+        let html = '<div style="position:relative;">';
+        markers.forEach((m, i) => { if (i > 2) return; html += `<div style="position:absolute; top:${i*3}px; left:${i*3}px; opacity:${1 - i*0.2};">${m.options.icon.options.html}</div>`; });
+        html += '</div>';
+        return L.divIcon({ html: html, className: 'custom-div-icon', iconSize: [24, 24] });
+      }
+    }).addTo(map);
+
+    dLayerGroup = L.layerGroup().addTo(map);
+    const overlay = document.getElementById('drawOverlay');
+    if(overlay){
+      overlay.addEventListener('mousedown', dStart);
+      overlay.addEventListener('mousemove', dMove);
+      window.addEventListener('mouseup', dEnd);
+      overlay.addEventListener('touchstart', dStart, {passive: false});
+      overlay.addEventListener('touchmove', dMove, {passive: false});
+      overlay.addEventListener('touchend', dEnd);
+    }
+
+    goL(true);
+    map.on('moveend', fP);
+
+    setupListeners();
+    initDatePickers();
+
+  } catch (e) {
+    console.error("Init Error: ", e);
+  }
+}
+
+let gmapPin = null;
+
+function dropGmapPin(latlng) {
+  if (dIsActive) return;
+  if (!map) return;
+
+  if (gmapPin) {
+    map.removeLayer(gmapPin);
+    gmapPin = null;
+  }
+
+  const pinIcon = L.divIcon({
+    className: "custom-div-icon",
+    html: `<div class="gmap-pin-container"><div class="gmap-pin-badge">📍</div><div class="gmap-pin-target-dot"></div></div>`,
+    iconSize: [44, 48],
+    iconAnchor: [22, 46],
+    popupAnchor: [0, -42]
+  });
+
+  gmapPin = L.marker(latlng, { icon: pinIcon, draggable: true }).addTo(map);
+
+  const popupHtml = `<div class="gmap-popup-card" onclick="copyCurrentPinUrl(event)"><div class="gmap-popup-btn">📍 Copy URL</div></div>`;
+
+  gmapPin.bindPopup(popupHtml, { closeButton: false, offset: [0, -32], className: "gmap-compact-popup" }).openPopup();
+
+  gmapPin.on("dragstart", function() {
+    gmapPin.closePopup();
+    const el = gmapPin.getElement();
+    if (el) el.classList.add("is-dragging");
+  });
+
+  gmapPin.on("dragend", function() {
+    const el = gmapPin.getElement();
+    if (el) el.classList.remove("is-dragging");
+    setTimeout(() => {
+      if (gmapPin) gmapPin.openPopup();
+    }, 60);
+  });
+
+  map.once("click", function() {
+    if (gmapPin) {
+      map.removeLayer(gmapPin);
+      gmapPin = null;
+    }
+  });
+}
+
+function copyCurrentPinUrl(e) {
+  if (e) {
+    if (e.stopPropagation) e.stopPropagation();
+    if (e.preventDefault) e.preventDefault();
+  }
+  if (!gmapPin) return;
+  const pos = gmapPin.getLatLng();
+  copyGmapUrl(pos.lat, pos.lng);
+}
+
+function copyGmapUrl(lat, lon) {
+  const url = `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(7)},${lon.toFixed(7)}`;
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(url)
+      .then(() => triggerCopiedFeedback())
+      .catch(() => fallbackCopy(url));
+  } else {
+    fallbackCopy(url);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.left = "-9999px";
+  ta.style.top = "-9999px";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    document.execCommand("copy");
+  } catch(e) {}
+  document.body.removeChild(ta);
+  triggerCopiedFeedback();
+}
+
+function triggerCopiedFeedback() {
+  const toast = document.getElementById("copied-toast");
+  if (toast) {
+    toast.classList.add("show");
+    setTimeout(() => {
+      toast.classList.remove("show");
+    }, 2000);
+  }
+  setTimeout(() => {
+    if (gmapPin && map) {
+      map.removeLayer(gmapPin);
+      gmapPin = null;
+    }
+  }, 400);
+}
+
+(function setupAgPeopleInput() {
+  function normalizeNumericInput(el) {
+    if (!el) return;
+    const converted = el.value
+      .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+      .replace(/[^0-9]/g, '');
+    if (el.value !== converted) {
+      el.value = converted;
+    }
+  }
+  window.normalizeNumericInput = normalizeNumericInput;
+
+  function mountAgPeopleField() {
+    if (document.getElementById('ag-people')) return;
+
+    const candidates = Array.from(document.querySelectorAll('label, span, div, p, td, th'));
+    const targetLabel = candidates.find(el => {
+      const txt = (el.textContent || '').trim();
+      return /^(people|人数)$/i.test(txt) && el.children.length === 0;
+    });
+
+    const html = `
+      <label for="ag-people" class="ag-label">People</label>
+      <input
+        id="ag-people"
+        type="text"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        placeholder="People"
+        class="ag-input"
+        oninput="normalizeNumericInput(this)"
+        oncompositionend="normalizeNumericInput(this)"
+        onchange="normalizeNumericInput(this)"
+      />
+    `;
+
+    if (targetLabel) {
+      const nextEl = targetLabel.nextElementSibling;
+      if (nextEl && /^(INPUT|SELECT|TEXTAREA)$/i.test(nextEl.tagName)) {
+        nextEl.outerHTML = `<input id="ag-people" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="People" class="ag-input" oninput="normalizeNumericInput(this)" oncompositionend="normalizeNumericInput(this)" onchange="normalizeNumericInput(this)" />`;
+        targetLabel.outerHTML = `<label for="ag-people" class="ag-label">People</label>`;
+        return;
+      }
+      targetLabel.insertAdjacentHTML('afterend', html);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountAgPeopleField);
+  } else {
+    mountAgPeopleField();
+  }
+
+  const observer = new MutationObserver(() => {
+    mountAgPeopleField();
+  });
+  observer.observe(document.body || document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+})();
+
+function setupDoubleTapGmap() {
+  if (!map) return;
+
+  map.on("dblclick", function(e) {
+    dropGmapPin(e.latlng);
+  });
+
+  let lastTouchTime = 0;
+  let lastTouchX = 0;
+  let lastTouchY = 0;
+  const container = map.getContainer();
+
+  container.addEventListener("touchend", function(e) {
+    if (dIsActive) return;
+    if (!e.changedTouches || e.changedTouches.length !== 1) return;
+
+    const touch = e.changedTouches[0];
+    const now = Date.now();
+    const timeDiff = now - lastTouchTime;
+    const distX = Math.abs(touch.clientX - lastTouchX);
+    const distY = Math.abs(touch.clientY - lastTouchY);
+
+    if (timeDiff > 40 && timeDiff < 380 && distX < 25 && distY < 25) {
+      const rect = container.getBoundingClientRect();
+      const point = L.point(touch.clientX - rect.left, touch.clientY - rect.top);
+      const latlng = map.containerPointToLatLng(point);
+      dropGmapPin(latlng);
+
+      lastTouchTime = 0;
+      if (e.cancelable) e.preventDefault();
+    } else {
+      lastTouchTime = now;
+      lastTouchX = touch.clientX;
+      lastTouchY = touch.clientY;
+    }
+  }, { passive: false });
+}
+
+function syncSelectPlaceholderColors() {
+  document.querySelectorAll('.form-group select').forEach(sel => {
+    if (sel.value === '') {
+      sel.classList.add('is-placeholder');
+    } else {
+      sel.classList.remove('is-placeholder');
+    }
+  });
+}
+
+function closeAllCustomDropdowns() {
+  ['det-penyiar-dropdown', 'new-penyiar-dropdown', 'reporter-dropdown'].forEach(id => {
+    const dd = document.getElementById(id);
+    if (dd) dd.style.display = 'none';
+  });
+}
+
+function setupListeners() {
+  const clrE = (el) => {
+    el.classList.remove('error-input');
+    el.classList.remove('error-bg');
+  };
+
+  document.querySelectorAll('input, select, textarea').forEach(el => {
+    el.addEventListener('change', function() { clrE(this); });
+    el.addEventListener('input', function() { clrE(this); });
+  });
+
+  const iH = document.getElementById('i-h');
+  if (iH) {
+    iH.addEventListener('change', function() {
+      const today = new Date().toLocaleDateString('sv-SE');
+      const tb = document.getElementById('i-tb');
+      const tk = document.getElementById('i-tk');
+
+      if (this.value === 'Bertemu') {
+        tb.value = today;
+        tk.value = today;
+      } else if (this.value === 'Tidak') {
+        tb.value = origTB || "";
+        tk.value = today;
+      } else if (this.value === 'Penolakan') {
+        tb.value = today;
+        tk.value = today;
+      }
+    });
+  }
+
+  const newHasil = document.getElementById('new-hasil');
+  if (newHasil) {
+    newHasil.addEventListener('change', function() {
+      const today = new Date().toLocaleDateString('sv-SE');
+      const tglB = document.getElementById('new-tgl-bertemu');
+      const tglK = document.getElementById('new-tgl-kunjungan');
+
+      if (this.value === 'Bertemu') {
+        tglB.value = today;
+        tglK.value = today;
+      } else if (this.value === 'Tidak') {
+        tglB.value = "";
+        tglK.value = today;
+      } else if (this.value === 'Penolakan') {
+        tglB.value = today;
+        tglK.value = today;
+      } else {
+        tglB.value = "";
+        tglK.value = "";
+      }
+    });
+  }
+
+  syncSelectPlaceholderColors();
+
+  ['detP', 'plus-modal'].forEach(modalId => {
+    const modalEl = document.getElementById(modalId);
+    if (!modalEl) return;
+    modalEl.addEventListener('pointerdown', function(e) {
+      const clickedInsideDropdown = e.target.closest('#det-penyiar-dropdown, #new-penyiar-dropdown, #reporter-dropdown');
+      const clickedTrigger = e.target.closest('#det-penyiar-trigger, #new-penyiar-trigger, #reporter-trigger');
+      if (!clickedInsideDropdown && !clickedTrigger) {
+        closeAllCustomDropdowns();
+      }
+    });
+  });
+}
+
+function initDatePickers() {
+  const config = {
+    dateFormat: "Y-m-d",
+    allowInput: false,
+    clickOpens: true,
+    disableMobile: true
+  };
+
+  ["i-tb", "i-tk", "new-tgl-bertemu", "new-tgl-kunjungan"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) flatpickr(el, config);
+  });
+}
+
+function openTab(evt, langId) {
+  var i, tabcontent, tablinks;
+  tabcontent = document.getElementsByClassName("tab-content");
+  for (i = 0; i < tabcontent.length; i++) { tabcontent[i].style.display = "none"; }
+  tablinks = document.getElementsByClassName("tab-btn");
+  for (i = 0; i < tablinks.length; i++) {
+    tablinks[i].style.color = "#666"; tablinks[i].style.borderBottom = "none"; tablinks[i].classList.remove("active");
+  }
+  document.getElementById(langId).style.display = "flex";
+  evt.currentTarget.style.color = "#1a73e8"; evt.currentTarget.style.borderBottom = "3px solid #1a73e8"; evt.currentTarget.classList.add("active");
+  document.getElementById("tab-container").scrollTop = 0;
+}
+
+function opD(p) {
+  cur = p;
+
+  const now = new Date();
+  const todayStr = now.getFullYear() + '/' +
+                   String(now.getMonth() + 1).padStart(2, '0') + '/' +
+                   String(now.getDate()).padStart(2, '0');
+  const dateEl = document.getElementById('display-today-simple');
+  if(dateEl) dateEl.innerText = todayStr;
+
+  const modal = document.getElementById('detP');
+  origTB = p.tglBertemu || "";
+  origTK = p.tglKunjungan || "";
+
+  document.getElementById('overlay').style.display = 'block';
+  modal.style.display = 'block';
+  setTimeout(() => {
+    modal.scrollTop = 0;
+  }, 10);
+
+  const gmBtn = document.getElementById('gm-l');
+  gmBtn.onclick = () => {
+    const url = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;
+    window.open(url, '_blank');
+  };
+
+  document.querySelectorAll('.auto-notice').forEach(span => {
+    span.style.display = p.isUniversity ? 'none' : 'block';
+  });
+
+  const findG = (id) => {
+    const el = document.getElementById(id);
+    return el ? el.closest('.form-group') : null;
+  };
+
+  modal.querySelectorAll('.form-group').forEach(g => g.style.display = 'block');
+  const penyiarGroup = findG('i-p');
+  if (penyiarGroup && penyiarGroup.querySelector('label')) {
+    penyiarGroup.querySelector('label').innerText = "Penyiar";
+  }
+
+  if (p.isUniversity) {
+    document.getElementById('v-alm').innerText = "🏫 " + p.alamat;
+    const lastDateInfo = p.tglKunjungan ? `[Kunjungan Terakhir: ${p.tglKunjungan}]` : "[Belum ada kunjungan]";
+    const historyHeader = p.catatan ? "\n--------------------\n" + p.catatan : "";
+
+    document.getElementById('i-c').value = "\n\n\n" + lastDateInfo + historyHeader;
+
+    setTimeout(() => {
+      const textarea = document.getElementById('i-c');
+      textarea.setSelectionRange(0, 0);
+      textarea.focus();
+    }, 150);
+
+    document.getElementById('i-tk').value = p.tglKunjungan || '';
+    document.getElementById('i-p').value = p.penyiar || '';
+    selectDetPenyiar(p.penyiar || '');
+    findG('i-p').querySelector('label').innerHTML = '📤 Pelapor（報告者） <span style="color:red">*</span>';
+    document.getElementById('i-tk-label-text').innerHTML = '🗓️ Tanggal Terakhir Kunjungan <span style="color:red">*</span>';
+    findG('i-c').querySelector('label').innerHTML = '💬 Catatan <span style="color:red">*</span>';
+
+    ['i-h', 'i-tb', 'i-a', 'i-j'].forEach(id => {
+      let g = findG(id); if(g) g.style.display = 'none';
+    });
+  } else {
+    document.getElementById('v-alm').innerText = p.alamat;
+    document.getElementById('i-c').placeholder = "";
+    document.getElementById('i-c').value = p.catatan || '';
+    document.getElementById('i-tb').value = p.tglBertemu || '';
+    document.getElementById('i-tk').value = p.tglKunjungan || '';
+    document.getElementById('i-h').value = '';
+    document.getElementById('i-h').classList.add('error-bg');
+    document.getElementById('i-a').value = p.agama || '';
+    document.getElementById('i-j').value = p.jenis || 'Rumah';
+    document.getElementById('i-p').value = p.penyiar || '';
+    selectDetPenyiar(p.penyiar || '');
+    findG('i-p').querySelector('label').innerText = "👤 Penyiar";
+    findG('i-c').querySelector('label').innerText = "💬 Catatan";
+    document.getElementById('i-tk-label-text').innerText = '🗓️ Tanggal Terakhir Kunjungan';
+  }
+  syncSelectPlaceholderColors();
+}
+
+function sv(){
+  const h = document.getElementById('i-h'),
+        j = document.getElementById('i-j'),
+        tk = document.getElementById('i-tk'),
+        p = document.getElementById('i-p'),
+        c = document.getElementById('i-c'),
+        b = document.getElementById('b-sv'),
+        detPenyiarTrig = document.getElementById('det-penyiar-trigger');
+  let hasError = false;
+  let firstErrorElement = null;
+
+  const triggerErrorShake = (inputEl, visualEl) => {
+    const target = visualEl || inputEl;
+    if (!target) return;
+    target.classList.add('error-bg', 'pink-highlight');
+    target.classList.remove('shake-only');
+    void target.offsetWidth;
+    target.classList.add('shake-only');
+    if (!firstErrorElement) firstErrorElement = target;
+    setTimeout(() => target.classList.remove('shake-only'), 500);
+  };
+
+  if (cur.isUniversity) {
+    if (!p.value.trim()) triggerErrorShake(p, detPenyiarTrig);
+    [tk, c].forEach(el => {
+      if (!el.value.trim()) triggerErrorShake(el, el);
+    });
+    if (!p.value.trim() || !tk.value.trim() || !c.value.trim()) {
+      hasError = true;
+    }
+  } else {
+    [h, j].forEach(el => {
+      if (!el.value) {
+        triggerErrorShake(el, el);
+        hasError = true;
+      }
+    });
+  }
+
+  if (hasError) {
+    if (firstErrorElement) {
+      const modal = document.getElementById('detP');
+      const elementTop = firstErrorElement.offsetTop;
+      modal.scrollTo({
+        top: elementTop - 60,
+        behavior: 'smooth'
+      });
+    }
+    setTimeout(() => {
+      [h, j, tk, p, c, detPenyiarTrig].forEach(el => {
+        if (el) el.classList.remove('shake-only');
+      });
+    }, 500);
+    return;
+  }
+
+  b.disabled = true;
+  b.innerText = "Saving...";
+
+  let pay = {
+    isUniversity: cur.isUniversity,
+    rowIndex: cur.rowIndex,
+    tglBertemu: document.getElementById('i-tb').value,
+    tglKunjungan: tk.value,
+    hasil: h.value,
+    jenis: j.value,
+    agama: document.getElementById('i-a').value,
+    penyiar: p.value,
+    catatan: c.value,
+    reject365: (h.value === 'Penolakan') || Boolean(cur.reject365)
+  };
+
+  try {
+    if (typeof allP !== 'undefined' && Array.isArray(allP) && typeof cur !== 'undefined' && cur) {
+      let idx = allP.findIndex(a =>
+        String(a.rowIndex) === String(cur.rowIndex) &&
+        String(a.isUniversity) === String(cur.isUniversity)
+      );
+
+      if (idx > -1) {
+        if (pay.hasil === 'Pindah') {
+          allP.splice(idx, 1);
+        } else {
+          Object.assign(allP[idx], pay);
+        }
+        if (typeof fP === 'function') {
+          fP();
+        }
+      }
+    }
+  } catch (e) {
+    console.error("即時反映エラー:", e);
+  }
+
+  b.style.background = "#1a73e8";
+  b.innerText = "Tersimpan! ✅";
+
+  google.script.run
+  .withSuccessHandler(() => {
+    setTimeout(() => {
+      b.disabled = false;
+      b.innerText = "SIMPAN DATA";
+      b.style.background = "#34A853";
+      cls();
+    }, 1000);
+  })
+  .withFailureHandler((err) => {
+    b.disabled = false;
+    b.innerText = "SIMPAN DATA";
+    b.style.background = "#34A853";
+    alert("Gagal menyimpan data. Silakan coba lagi.");
+    console.error("updateSpreadsheet error:", err);
+    const lat = (typeof userLocation !== 'undefined' && userLocation) ? userLocation.lat : 22.65;
+    const lon = (typeof userLocation !== 'undefined' && userLocation) ? userLocation.lon : 120.35;
+    if (typeof fetchData === 'function') fetchData(lat, lon, false);
+    cls();
+  })
+  .updateSpreadsheet(pay);
+}
+
+function tglDraw() {
+  const bar = document.getElementById('drawSideBar');
+  const btn = document.getElementById('drawBtn');
+  const overlay = document.getElementById('drawOverlay');
+  if (bar.classList.contains('open')) {
+    closeDrawOnly();
+  } else {
+    bar.classList.add('open');
+    btn.classList.add('active-mode');
+    overlay.style.display = 'block';
+    dIsActive = true;
+    map.dragging.disable();
+    map.touchZoom.disable();
+    map.doubleClickZoom.disable();
+  }
+}
+
+function closeDrawOnly() {
+  document.getElementById('drawSideBar').classList.remove('open');
+  document.getElementById('drawBtn').classList.remove('active-mode');
+  document.getElementById('drawOverlay').style.display = 'none';
+  dIsActive = false;
+  map.dragging.enable(); map.touchZoom.enable();
+}
+function dStart(e) { if (!dIsActive) return; const pos = getEvPos(e); const latlng = map.containerPointToLatLng([pos.x, pos.y]); dPoints = [latlng]; dTempLine = L.polyline(dPoints, { color: dCol, weight: 5, lineCap: 'round', lineJoin: 'round' }).addTo(dLayerGroup); }
+function dMove(e) { if (!dIsActive || !dTempLine) return; e.preventDefault(); const pos = getEvPos(e); const latlng = map.containerPointToLatLng([pos.x, pos.y]); dPoints.push(latlng); dTempLine.setLatLngs(dPoints); }
+function dEnd() { dTempLine = null; dPoints = []; }
+function getEvPos(e) { const rect = map.getContainer().getBoundingClientRect(); const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left; const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top; return { x, y }; }
+function setDrawCol(c, el) { dCol = c; document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active')); el.classList.add('active'); }
+function clrDraw() { dLayerGroup.clearLayers(); }
+function undoDraw() { const layers = dLayerGroup.getLayers(); if (layers.length > 0) dLayerGroup.removeLayer(layers[layers.length - 1]); }
+
+function setNearestDistrict(la, lo) {
+  if (!Array.isArray(allP) || allP.length === 0) {
+    return;
+  }
+
+  let nearestDist = Infinity;
+  let nearestDistrict = 'all';
+
+  allP.forEach(p => {
+    if (p.isUniversity) return;
+    const d = Math.pow(p.lat - la, 2) + Math.pow(p.lon - lo, 2);
+    if (d < nearestDist) {
+      nearestDist = d;
+      nearestDistrict = p.district || 'all';
+    }
+  });
+
+  selD = nearestDistrict;
+  const districtLabel = document.getElementById('curD');
+  if (districtLabel) {
+    districtLabel.innerText = selD === 'all' ? 'Semua Wilayah' : selD;
+  }
+
+  isFirstDataLoad = false;
+  if (map && mLayer) {
+    fP();
+  }
+}
+
+function fetchData(la, lo, changeDistrict = false) {
+  google.script.run
+    .withSuccessHandler(r => {
+      allP = r.allPins;
+      if (isFirstDataLoad || changeDistrict) {
+        const targetLocation = userLocation || { lat: la, lon: lo };
+        setNearestDistrict(targetLocation.lat, targetLocation.lon);
+      }
+
+      let l = document.getElementById('optL');
+      l.innerHTML = '<div class="option-item" onclick="selA(\'all\',\'Semua Wilayah\')">Semua Wilayah</div>';
+
+      window._topAreaOrder = (r.areaData || []).map(a => a.name);
+      r.areaData.forEach(a => {
+        let d = document.createElement('div');
+        d.className = 'option-item';
+        d.innerText = a.name;
+        if (a.name.includes("高雄市")) d.style.color = "#000000";
+        else if (a.name.includes("屏東縣")) d.style.color = "#4285F4";
+        d.onclick = () => selA(a.name, a.name, a.lat, a.lon);
+        l.appendChild(d);
+      });
+
+      let mesDiv = document.createElement('div');
+      mesDiv.className = 'option-item';
+      mesDiv.innerText = 'Mes';
+      mesDiv.style.color = '#2E7D32';
+      mesDiv.onclick = () => selA('Mes', 'Mes');
+      l.appendChild(mesDiv);
+
+      let tokoDiv = document.createElement('div');
+      tokoDiv.className = 'option-item';
+      tokoDiv.innerText = 'Toko';
+      tokoDiv.style.color = '#6A1B9A';
+      tokoDiv.onclick = () => selA('Toko', 'Toko');
+      l.appendChild(tokoDiv);
+
+      let ps = document.getElementById('i-p');
+      ps.innerHTML = '<option value="">-- Pilih --</option>';
+
+      let newPs = document.getElementById('new-penyiar');
+      let newRep = document.getElementById('new-reporter');
+      if (newPs) newPs.innerHTML = '<option value="">-- Pilih --</option>';
+      if (newRep) newRep.innerHTML = '<option value="">-- Pilih --</option>';
+
+      window._allPenyiarList = r.penyiarList || [];
+
+      r.penyiarList.forEach(p => {
+        let o1 = document.createElement('option');
+        o1.value = o1.innerText = p;
+        ps.appendChild(o1);
+
+        if (newPs) {
+          let o2 = document.createElement('option');
+          o2.value = o2.innerText = p;
+          newPs.appendChild(o2);
+        }
+
+        if (newRep) {
+          let o3 = document.createElement('option');
+          o3.value = o3.innerText = p;
+          newRep.appendChild(o3);
+        }
+      });
+
+      fP();
+    })
+    .withFailureHandler(err => {
+      console.error("fetchData error:", err);
+      alert("Gagal memuat data peta. Silakan coba lagi.");
+    })
+    .getInitialData(la, lo);
+}
+
+function toggleReporterDropdown() {
+  const dd = document.getElementById('reporter-dropdown');
+  const inp = document.getElementById('new-reporter-search');
+  if (!dd) return;
+  const isOpen = dd.style.display === 'block';
+  closeAllCustomDropdowns();
+  if (!isOpen) {
+    dd.style.display = 'block';
+    if (inp) inp.value = '';
+    renderReporterList();
+    const listBox = document.getElementById('reporter-list-items');
+    if (listBox) listBox.scrollTop = 0;
+    setTimeout(() => {
+      if (listBox) listBox.scrollTop = 0;
+      if (inp) inp.focus({ preventScroll: true });
+    }, 30);
+  }
+}
+
+function renderReporterList() {
+  const box = document.getElementById('reporter-list-items');
+  const inp = document.getElementById('new-reporter-search');
+  if (!box) return;
+  const q = (inp ? inp.value : '').trim().toLowerCase();
+
+  const trig = document.getElementById('reporter-trigger');
+  if (q && trig) {
+    trig.classList.remove('pink-highlight');
+  }
+
+  const list = (window._allPenyiarList || []).filter(p => !q || String(p).toLowerCase().includes(q));
+  box.scrollTop = 0;
+  if (list.length === 0) {
+    box.innerHTML = '<div style="padding:10px; color:#999; font-size:14px; text-align:center;">Tidak ada hasil</div>';
+    return;
+  }
+  box.innerHTML = list.map(p =>
+    `<div onclick="selectReporter('${String(p).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" style="padding:10px 12px; border-bottom:1px solid #f2f2f2; font-size:15px; cursor:pointer;">${String(p).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`
+  ).join('');
+}
+
+function selectReporter(name) {
+  const sel = document.getElementById('new-reporter');
+  const lbl = document.getElementById('reporter-label');
+  const dd = document.getElementById('reporter-dropdown');
+  if (sel) {
+    if (name && !Array.from(sel.options).some(o => o.value === name)) {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      sel.appendChild(opt);
+    }
+    sel.value = name;
+    sel.dispatchEvent(new Event('change'));
+  }
+  if (lbl) {
+    lbl.textContent = name || '-- Pilih --';
+    lbl.style.color = name ? '#000' : '#1a73e8';
+  }
+
+  const trig = document.getElementById('reporter-trigger');
+  if (trig) {
+    if (name) {
+      trig.classList.remove('pink-highlight', 'error-bg', 'shake-only');
+    } else {
+      trig.classList.remove('error-bg', 'shake-only');
+      trig.classList.add('pink-highlight');
+    }
+  }
+
+  if (dd) dd.style.display = 'none';
+}
+
+function toggleNewPenyiarDropdown() {
+  const dd = document.getElementById('new-penyiar-dropdown');
+  const inp = document.getElementById('new-penyiar-search');
+  const modalBody = document.querySelector('#plus-modal .p-body');
+  if (!dd) return;
+  const isOpen = dd.style.display === 'block';
+  closeAllCustomDropdowns();
+  if (!isOpen) {
+    dd.style.display = 'block';
+    if (inp) inp.value = '';
+    renderNewPenyiarList();
+    const listBox = document.getElementById('new-penyiar-list-items');
+    if (listBox) listBox.scrollTop = 0;
+    setTimeout(() => {
+      if (listBox) listBox.scrollTop = 0;
+      if (modalBody) {
+        const bodyRect = modalBody.getBoundingClientRect();
+        const ddRect = dd.getBoundingClientRect();
+        const currentCenter = ddRect.top + ddRect.height / 2;
+        const targetCenter = bodyRect.top + bodyRect.height / 2;
+        const delta = currentCenter - targetCenter;
+        modalBody.scrollTo({ top: Math.max(0, modalBody.scrollTop + delta), behavior: 'smooth' });
+      }
+      if (inp) inp.focus({ preventScroll: true });
+    }, 50);
+  }
+}
+
+function renderNewPenyiarList() {
+  const box = document.getElementById('new-penyiar-list-items');
+  const inp = document.getElementById('new-penyiar-search');
+  if (!box) return;
+  const q = (inp ? inp.value : '').trim().toLowerCase();
+  const list = (window._allPenyiarList || []).filter(p => !q || String(p).toLowerCase().includes(q));
+  const clearItem = `<div onclick="selectNewPenyiar('')" style="padding:10px 12px; border-bottom:1px solid #f2f2f2; font-size:15px; color:#1a73e8; cursor:pointer;">-- Pilih --</div>`;
+  const itemsHtml = list.map(p =>
+    `<div onclick="selectNewPenyiar('${String(p).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" style="padding:10px 12px; border-bottom:1px solid #f2f2f2; font-size:15px; cursor:pointer;">${String(p).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`
+  ).join('');
+  box.scrollTop = 0;
+  box.innerHTML = clearItem + (itemsHtml || '<div style="padding:10px; color:#999; font-size:14px; text-align:center;">Tidak ada hasil</div>');
+}
+
+function selectNewPenyiar(name) {
+  const sel = document.getElementById('new-penyiar');
+  const lbl = document.getElementById('new-penyiar-label');
+  const dd = document.getElementById('new-penyiar-dropdown');
+  if (sel) {
+    if (name && !Array.from(sel.options).some(o => o.value === name)) {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      sel.appendChild(opt);
+    }
+    sel.value = name;
+    sel.dispatchEvent(new Event('change'));
+  }
+  if (lbl) {
+    lbl.textContent = name || '-- Pilih --';
+    lbl.style.color = name ? '#000' : '#1a73e8';
+  }
+  if (dd) dd.style.display = 'none';
+}
+
+function toggleDetPenyiarDropdown() {
+  const dd = document.getElementById('det-penyiar-dropdown');
+  const inp = document.getElementById('det-penyiar-search');
+  const modal = document.getElementById('detP');
+  if (!dd) return;
+  const isOpen = dd.style.display === 'block';
+  closeAllCustomDropdowns();
+  if (!isOpen) {
+    dd.style.display = 'block';
+    if (inp) inp.value = '';
+    renderDetPenyiarList();
+    const listBox = document.getElementById('det-penyiar-list-items');
+    if (listBox) listBox.scrollTop = 0;
+    setTimeout(() => {
+      if (listBox) listBox.scrollTop = 0;
+      if (modal) {
+        const modalRect = modal.getBoundingClientRect();
+        const ddRect = dd.getBoundingClientRect();
+        const currentCenter = ddRect.top + ddRect.height / 2;
+        const targetCenter = modalRect.top + modalRect.height / 2;
+        const delta = currentCenter - targetCenter;
+        modal.scrollTo({ top: Math.max(0, modal.scrollTop + delta), behavior: 'smooth' });
+      }
+      if (inp) inp.focus({ preventScroll: true });
+    }, 60);
+  }
+}
+
+function renderDetPenyiarList() {
+  const box = document.getElementById('det-penyiar-list-items');
+  const inp = document.getElementById('det-penyiar-search');
+  if (!box) return;
+  const q = (inp ? inp.value : '').trim().toLowerCase();
+  const list = (window._allPenyiarList || []).filter(p => !q || String(p).toLowerCase().includes(q));
+  const clearItem = `<div onclick="selectDetPenyiar('')" style="padding:10px 12px; border-bottom:1px solid #f2f2f2; font-size:15px; color:#1a73e8; cursor:pointer;">-- Pilih --</div>`;
+  const itemsHtml = list.map(p =>
+    `<div onclick="selectDetPenyiar('${String(p).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" style="padding:10px 12px; border-bottom:1px solid #f2f2f2; font-size:15px; cursor:pointer;">${String(p).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`
+  ).join('');
+  box.scrollTop = 0;
+  box.innerHTML = clearItem + (itemsHtml || '<div style="padding:10px; color:#999; font-size:14px; text-align:center;">Tidak ada hasil</div>');
+}
+
+function ensurePenyiarOptionsLoaded() {
+  const ps = document.getElementById('i-p');
+  if (!ps || !Array.isArray(window._allPenyiarList)) return;
+  if (ps.options.length <= 1 && window._allPenyiarList.length > 0) {
+    ps.innerHTML = '<option value="">-- Pilih --</option>';
+    window._allPenyiarList.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      ps.appendChild(opt);
+    });
+  }
+}
+
+function selectDetPenyiar(name) {
+  ensurePenyiarOptionsLoaded();
+  const sel = document.getElementById('i-p');
+  const lbl = document.getElementById('det-penyiar-label');
+  const dd = document.getElementById('det-penyiar-dropdown');
+  if (sel) {
+    if (name && !Array.from(sel.options).some(o => o.value === name)) {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      sel.appendChild(opt);
+    }
+    sel.value = name;
+    sel.dispatchEvent(new Event('change'));
+  }
+  if (lbl) {
+    lbl.textContent = name || '-- Pilih --';
+    lbl.style.color = name ? '#000' : '#1a73e8';
+  }
+  if (dd) dd.style.display = 'none';
+}
+
+function startInitialFetch() {
+  if (initialFetchStarted) return;
+  initialFetchStarted = true;
+
+  selD = 'all';
+  const districtLabel = document.getElementById('curD');
+  if (districtLabel) districtLabel.innerText = 'Semua Wilayah';
+
+  map.setView([22.65, 120.35], 11);
+  fetchData(22.65, 120.35);
+}
+
+function goL(isAuto = false) {
+  if (allP.length === 0) {
+    startInitialFetch();
+  }
+
+  if (!navigator.geolocation) {
+    if (!isAuto) showToast("GPS not supported");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const lat = pos.coords.latitude;
+      const lon = pos.coords.longitude;
+      const loc = [lat, lon];
+
+      userLocation = { lat: lat, lon: lon };
+
+      if (!uM) {
+        const pIcon = L.divIcon({
+          className: 'user-location-icon',
+          iconSize: [20, 20],
+          iconAnchor: [10, 10]
+        });
+
+        uM = L.marker(loc, { icon: pIcon }).addTo(map);
+      } else {
+        uM.setLatLng(loc);
+      }
+
+      map.setView(loc, 17);
+
+      if (allP.length > 0) {
+        setNearestDistrict(lat, lon);
+      } else if (!isAuto) {
+        fetchData(lat, lon, true);
+      }
+    },
+    (err) => {
+      console.warn('GPS Error:', err);
+      if (!isAuto) {
+        showToast("⚠️ Gagal dapat lokasi");
+      }
+      if (allP.length === 0) {
+        startInitialFetch();
+      }
+    },
+    {
+      enableHighAccuracy: true,
+      maximumAge: 0,
+      timeout: 10000
+    }
+  );
+}
+
+function showToast(message) {
+  let toast = document.getElementById("copied-toast");
+  if (!toast) return;
+
+  toast.innerText = message;
+  toast.classList.add("show");
+  setTimeout(() => {
+    toast.classList.remove("show");
+    setTimeout(() => {
+      toast.innerText = "✨ Copied!";
+    }, 300);
+  }, 2500);
+}
+
+function fP() {
+  mLayer.clearLayers();
+
+  let filtered = [];
+  if (selD === 'all') {
+    filtered = allP;
+  } else if (selD === 'Mes') {
+    filtered = allP.filter(p => p.jenis === 'Mes' || p.isUniversity);
+  } else if (selD === 'Toko') {
+    filtered = allP.filter(p => p.jenis === 'Toko' || p.isUniversity);
+  } else {
+    filtered = allP.filter(p => p.district === selD || p.isUniversity);
+  }
+
+  const now = Date.now();
+  const rc = d => d && (now - new Date(d).getTime()) / 864e5 <= 180;
+  const rcPenolakan = d => d && (now - new Date(d).getTime()) / 864e5 <= 365;
+
+  let b = map.getBounds();
+  let f = filtered.filter(p => b.contains([p.lat, p.lon]));
+  let markers = [];
+
+  f.forEach(p => {
+    if (p.isUniversity) {
+      const uIcon = L.divIcon({
+        html: `<svg width="28" height="28">
+                 <circle cx="14" cy="14" r="12.5" fill="none" stroke="#2E7D32" stroke-width="2"/>
+                 <circle cx="14" cy="14" r="10.5" fill="none" stroke="#fff" stroke-width="2"/>
+                 <circle cx="14" cy="14" r="8.5" fill="#2E7D32" stroke="#fff" stroke-width="1.5"/>
+               </svg>`,
+        className: 'custom-div-icon',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+      markers.push(L.marker([p.lat, p.lon], { icon: uIcon }).on('click', () => opD(p)));
+    } else {
+      if (hSp && (p.penyiar || (p.hasil === 'Bertemu' && rc(p.tglBertemu)))) return;
+
+      const isB = rc(p.tglBertemu), isK = rc(p.tglKunjungan);
+      const refPenolakanDate = p.tglKunjungan || p.tglBertemu;
+      const isPenolakanActive = (p.hasil === 'Penolakan' && rcPenolakan(refPenolakanDate));
+
+      let c = p.penyiar ? '#000' :
+              isPenolakanActive ? '#8E44AD' :
+              (p.hasil === 'Bertemu' && isB) ? '#EA4335' :
+              (p.hasil === 'Tidak' && isK) ? '#FBBC05' : '#4285F4';
+
+      let shape = isPenolakanActive ?
+                  `<text x="12" y="18" font-size="23" text-anchor="middle">🚫</text>` :
+                  (p.jenis === 'Mes') ?
+                  `<rect x="4" y="4" width="16" height="16" fill="${c}" stroke="#fff" stroke-width="2"/>` :
+                  (p.jenis === 'Toko') ?
+                  `<path d="M12 2 L22 21 L2 21 Z" fill="${c}" stroke="#fff" stroke-width="2"/>` :
+                  `<circle cx="12" cy="12" r="9" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+
+      markers.push(L.marker([p.lat, p.lon], {
+        icon: L.divIcon({ html: `<svg width="24" height="24">${shape}</svg>`, className: 'custom-div-icon', iconSize: [24, 24], iconAnchor: [12, 12] })
+      }).on('click', () => opD(p)));
+    }
+  });
+  mLayer.addLayers(markers);
+}
+
+function selA(i,n,la,lo){ isFirstDataLoad = false; selD=i; document.getElementById('curD').innerText=n; if(la) map.flyTo([la,lo],16); fP(); cls(); }
+function doSearch() { let val = document.getElementById('s-input').value.trim().toLowerCase(), resDiv = document.getElementById('s-res'); resDiv.innerHTML = ''; if(!val) return; let matches = allP.filter(p => p.alamat.toLowerCase().includes(val)); matches.sort((a, b) => a.alamat.localeCompare(b.alamat)); matches.slice(0, 20).forEach(p => { let d = document.createElement('div'); d.className = 'search-item'; d.innerText = p.alamat; d.onclick = () => { selA(p.district, p.district, p.lat, p.lon); opD(p); document.getElementById('searchP').style.display = 'none'; }; resDiv.appendChild(d); }); }
+
+function tglSearch() {
+  let p = document.getElementById('searchP');
+  if (p.style.display !== 'flex') {
+    cls();
+    let inputEl = document.getElementById('s-input');
+    inputEl.value = '';
+    document.getElementById('s-res').innerHTML = '';
+    p.style.display = 'flex';
+    document.getElementById('overlay').style.display = 'block';
+    inputEl.focus();
+    setTimeout(() => {
+      inputEl.focus();
+    }, 50);
+  } else {
+    cls();
+  }
+}
+
+function handleEnter(e) { if (e.key === 'Enter') { document.activeElement.blur(); let first = document.querySelector('.search-item'); if (first) first.click(); } }
+function tglO(){
+  let l = document.getElementById('optL');
+  if(l.style.display !== 'block'){
+    cls();
+    l.style.display = 'block';
+    document.getElementById('overlay').style.display = 'block';
+    setTimeout(() => {
+      l.scrollTop = 0;
+    }, 10);
+  } else {
+    cls();
+  }
+}
+function cls(){document.querySelectorAll('.modal,.options-list,.search-panel,#overlay').forEach(e=>e.style.display='none');}
+function tglS(){hSp=!hSp; document.getElementById('fab-i').style.opacity=hSp?.5:1; fP()}
+function showNewsPopup() {
+  const overlay = document.getElementById('news-overlay');
+  overlay.style.display = 'flex';
+  const container = document.getElementById('tab-container');
+  if (container) { container.scrollTop = 0; }
+}
+function closeNews() { document.getElementById('news-overlay').style.display = 'none'; }
+
+function showPlusModal() {
+  const modal = document.getElementById('plus-modal');
+  const overlay = document.getElementById('plus-overlay');
+  if (modal && overlay) {
+    const now = new Date();
+    const todayStr = now.getFullYear() + '/' +
+                     String(now.getMonth() + 1).padStart(2, '0') + '/' +
+                     String(now.getDate()).padStart(2, '0');
+
+    const dateEl = document.getElementById('new-display-today');
+    if (dateEl) dateEl.innerText = todayStr;
+
+    const ids = [
+      'new-reporter',
+      'new-alamat-dist',
+      'new-detail',
+      'new-catatan',
+      'new-hasil',
+      'new-tgl-bertemu',
+      'new-tgl-kunjungan',
+      'new-agama',
+      'new-jenis',
+      'new-penyiar'
+    ];
+
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.value = "";
+        el.classList.remove('error-bg');
+        el.classList.remove('shake-only');
+      }
+    });
+
+    const rLbl = document.getElementById('reporter-label');
+    const rDd = document.getElementById('reporter-dropdown');
+    const rInp = document.getElementById('new-reporter-search');
+    if (rLbl) { rLbl.textContent = '-- Pilih --'; rLbl.style.color = '#1a73e8'; }
+    if (rDd) rDd.style.display = 'none';
+    if (rInp) rInp.value = '';
+    const pLbl = document.getElementById('new-penyiar-label');
+    const pDd = document.getElementById('new-penyiar-dropdown');
+    const pInp = document.getElementById('new-penyiar-search');
+    if (pLbl) { pLbl.textContent = '-- Pilih --'; pLbl.style.color = '#1a73e8'; }
+    if (pDd) pDd.style.display = 'none';
+    if (pInp) pInp.value = '';
+
+    const rTrig = document.getElementById('reporter-trigger');
+    if (rTrig) {
+      rTrig.classList.remove('error-bg', 'shake-only');
+      rTrig.classList.add('pink-highlight');
+    }
+
+    const warnDiv = document.getElementById('duplicate-warning');
+    if (warnDiv) {
+      warnDiv.style.display = 'none';
+      warnDiv.innerText = '';
+    }
+
+    const btn = document.getElementById('btn-add-save');
+    if (btn) {
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      btn.style.cursor = 'pointer';
+      btn.innerText = "SIMPAN DATA";
+    }
+
+    const requiredIds = ['new-reporter', 'new-alamat-dist', 'new-detail', 'new-hasil', 'new-jenis'];
+    requiredIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('error-bg');
+      }
+    });
+
+    overlay.style.display = 'flex';
+    modal.style.display = 'flex';
+    syncSelectPlaceholderColors();
+
+    setTimeout(() => {
+      const body = modal.querySelector('.p-body');
+      if (body) body.scrollTop = 0;
+    }, 10);
+  }
+}
+
+function closePlusModal() {
+  document.getElementById('plus-modal').style.display = 'none';
+  document.getElementById('plus-overlay').style.display = 'none';
+
+  const warnDiv = document.getElementById('duplicate-warning');
+  if (warnDiv) {
+    warnDiv.style.display = 'none';
+    warnDiv.innerText = '';
+  }
+
+  const btn = document.getElementById('btn-add-save');
+  if (btn) {
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.style.cursor = 'pointer';
+  }
+
+  const ids = [
+    'new-reporter', 'new-alamat-dist', 'new-detail',
+    'new-jenis', 'new-hasil', 'new-tgl-bertemu',
+    'new-tgl-kunjungan', 'new-agama', 'new-penyiar', 'new-catatan'
+  ];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.classList.remove('error-bg');
+      el.classList.remove('shake-only');
+    }
+  });
+
+  const rTrig = document.getElementById('reporter-trigger');
+  if (rTrig) {
+    rTrig.classList.remove('pink-highlight', 'error-bg', 'shake-only');
+  }
+}
+
+function checkDuplicateRealtime() {
+  const elDist = document.getElementById('new-alamat-dist');
+  const elDet = document.getElementById('new-detail');
+  const warnDiv = document.getElementById('duplicate-warning');
+  const btn = document.getElementById('btn-add-save');
+
+  if (!warnDiv || !btn) return;
+
+  const distVal = elDist ? elDist.value : '';
+  const detVal = elDet ? elDet.value : '';
+
+  if (!detVal.trim()) {
+    warnDiv.style.display = 'none';
+    warnDiv.innerText = '';
+    if (elDet) elDet.classList.remove('error-bg');
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.style.cursor = 'pointer';
+    return;
+  }
+
+  let cleanDet = detVal.replace(/\s+/g, '').replace(/区/g, '區').replace(/万/g, '萬').replace(/台/g, '臺');
+  let cleanDist = distVal.replace(/\s+/g, '').replace(/区/g, '區').replace(/万/g, '萬').replace(/台/g, '臺');
+
+  const fullNewAddress = (cleanDist + cleanDet);
+
+  const isDuplicate = allP.some(p => {
+    let existingAddress = (p.alamat || '').replace(/\s+/g, '');
+    existingAddress = existingAddress.replace(/区/g, '區').replace(/万/g, '萬').replace(/台/g, '臺');
+
+    return existingAddress === fullNewAddress ||
+           existingAddress.includes(fullNewAddress) ||
+           fullNewAddress.includes(existingAddress) ||
+           (cleanDet.length >= 4 && existingAddress.includes(cleanDet)) ||
+           (cleanDet.length >= 4 && cleanDet.includes(existingAddress));
+  });
+
+  if (isDuplicate) {
+    warnDiv.style.display = 'block';
+    warnDiv.innerText = '⚠️ Alamat ini sudah ada! / 已經有了！';
+    if (elDet) elDet.classList.add('error-bg');
+
+    btn.disabled = true;
+    btn.style.opacity = '0.5';
+    btn.style.cursor = 'not-allowed';
+  } else {
+    warnDiv.style.display = 'none';
+    warnDiv.innerText = '';
+    if (elDet) elDet.classList.remove('error-bg');
+
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.style.cursor = 'pointer';
+  }
+}
+
+function saveNewAddress() {
+  const elRep = document.getElementById('new-reporter');
+  const elDist = document.getElementById('new-alamat-dist');
+  const elDet = document.getElementById('new-detail');
+  const elJen = document.getElementById('new-jenis');
+  const elHas = document.getElementById('new-hasil');
+  const btn = document.getElementById('btn-add-save');
+
+  let hasError = false;
+  let firstErrorElement = null;
+  const repTrig = document.getElementById('reporter-trigger');
+
+  const requiredChecks = [
+    { el: elRep, visualEl: repTrig },
+    { el: elDist, visualEl: elDist },
+    { el: elDet, visualEl: elDet },
+    { el: elJen, visualEl: elJen },
+    { el: elHas, visualEl: elHas }
+  ];
+
+  requiredChecks.forEach(({ el, visualEl }) => {
+    if (!el || !el.value) {
+      const target = visualEl || el;
+      if (target) {
+        target.classList.add('error-bg', 'pink-highlight');
+        target.classList.remove('shake-only');
+        void target.offsetWidth;
+        target.classList.add('shake-only');
+
+        if (!firstErrorElement) firstErrorElement = target;
+        setTimeout(() => target.classList.remove('shake-only'), 500);
+      }
+
+      if (el) {
+        const clearErr = () => {
+          if (el.value && target) {
+            target.classList.remove('error-bg', 'pink-highlight');
+          }
+        };
+        el.addEventListener('input', clearErr, { once: true });
+        el.addEventListener('change', clearErr, { once: true });
+      }
+
+      hasError = true;
+    }
+  });
+
+  const warnDiv = document.getElementById('duplicate-warning');
+  if (warnDiv && warnDiv.style.display === 'block') {
+    hasError = true;
+    alert("⚠️ Alamat ini sudah ada!\n⚠️ 已經有了！");
+  }
+
+  if (hasError) {
+    if (firstErrorElement) {
+      const modalBody = document.querySelector('#plus-modal .p-body');
+      if (modalBody) {
+        modalBody.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+    setTimeout(() => {
+      ['new-reporter', 'new-alamat-dist', 'new-detail', 'new-jenis', 'new-hasil'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('shake-only');
+      });
+    }, 400);
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = "Saving...";
+
+  const pay = {
+    dist: elDist.value,
+    detail: elDet.value,
+    catatan: document.getElementById('new-catatan').value,
+    tglBertemu: document.getElementById('new-tgl-bertemu').value,
+    tglKunjungan: document.getElementById('new-tgl-kunjungan').value,
+    hasil: elHas.value,
+    jenis: elJen.value,
+    agama: document.getElementById('new-agama').value,
+    penyiar: document.getElementById('new-penyiar').value,
+    reporter: elRep.value
+  };
+
+  google.script.run
+    .withSuccessHandler(() => {
+      btn.style.background = "#1a73e8";
+      btn.innerText = "Tersimpan! ✅";
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerText = "SIMPAN DATA";
+        btn.style.background = "#34A853";
+        btn.style.opacity = '1';
+        btn.style.cursor = 'pointer';
+
+        ['new-reporter', 'new-alamat-dist', 'new-detail', 'new-jenis', 'new-hasil', 'new-tgl-bertemu', 'new-tgl-kunjungan', 'new-agama', 'new-penyiar', 'new-catatan'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) { el.value = ""; el.classList.remove('error-bg'); }
+        });
+        if (warnDiv) { warnDiv.style.display = 'none'; warnDiv.innerText = ''; }
+
+        closePlusModal();
+        if (typeof goL === 'function') goL(true);
+      }, 1000);
+    })
+    .withFailureHandler((err) => {
+      btn.disabled = false;
+      btn.innerText = "SIMPAN DATA";
+      btn.style.background = "#34A853";
+      btn.style.opacity = '1';
+      btn.style.cursor = 'pointer';
+      alert("Gagal menyimpan data. Silakan coba lagi.");
+      console.error("saveNewAddress error:", err);
+    })
+    .saveNewAddress(pay);
+}
+
+function safeStart() {
+  if (window._hasStarted) return;
+  if (typeof L === "undefined" || typeof L.markerClusterGroup === "undefined") {
+    setTimeout(safeStart, 50);
+    return;
+  }
+  window._hasStarted = true;
+  init();
+}
+window.onload = safeStart;
+if (document.readyState === "complete") {
+  safeStart();
+}
+</script>
+
+<div id="auto-group-overlay" onclick="toggleAutoGroupPanel()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.38); z-index:10001;"></div>
+
+<div id="auto-group-panel" onclick="event.stopPropagation()" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:min(368px, calc(100vw - 28px)); max-height:90dvh; overflow-y:auto; background:#f4f7f5; border:1px solid #dce5e0; border-radius:20px; padding:18px 16px 20px; box-shadow:0 16px 38px rgba(15,23,42,0.28); z-index:10002; font-family:sans-serif; box-sizing:border-box;">
+
+  <div style="margin-bottom:16px; position:relative;">
+    <label style="display:block; font-size:13px; font-weight:700; color:#334155; margin-bottom:7px; padding-left:12px;">
+      Area
+    </label>
+    <input type="hidden" id="ag-district" value="all">
+    <div id="ag-district-trigger" onclick="toggleAgDistrictDropdown()" style="width:100%; height:48px; border:1px solid #cbd5e1; border-radius:14px; padding:0 16px; font-size:15px; background:#ffffff; box-shadow:0 2px 6px rgba(15,23,42,0.06); box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+      <span id="ag-district-label" style="font-weight:700; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+        All
+      </span>
+      <span style="color:#2e7d32; font-size:12px; margin-left:10px;">▼</span>
+    </div>
+    <div id="ag-district-list" style="display:none; position:absolute; left:0; right:0; top:78px; background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; max-height:190px; overflow-y:auto; box-shadow:0 12px 28px rgba(15,23,42,0.18); z-index:10010;"></div>
+  </div>
+
+  <div style="display:flex; gap:12px; margin-bottom:16px;">
+    <div style="flex:1.15;">
+      <label style="display:block; font-size:13px; font-weight:700; color:#334155; margin-bottom:7px; padding-left:12px;">
+        Time
+      </label>
+      <select id="ag-hours" style="width:100%; height:48px; border:1px solid #cbd5e1; border-radius:14px; padding:0 12px; font-size:15px; font-weight:700; color:#0f172a; background:#ffffff; box-shadow:0 2px 6px rgba(15,23,42,0.06); box-sizing:border-box; cursor:pointer;">
+        <option value="1">1 hr</option>
+        <option value="1.5" selected>1.5 hr</option>
+        <option value="2">2 hr</option>
+      </select>
+    </div>
+    <div style="flex:0.85;">
+      <label style="display:block; font-size:13px; font-weight:700; color:#334155; margin-bottom:7px; padding-left:12px;">
+        People
+      </label>
+      <input
+        type="text"
+        id="ag-people"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        value="6"
+        oninput="normalizeNumericInput(this)"
+        oncompositionend="normalizeNumericInput(this)"
+        onchange="normalizeNumericInput(this)"
+        style="width:100%; height:48px; border:1px solid #cbd5e1; border-radius:14px; padding:0 14px; font-size:15px; font-weight:700; color:#0f172a; background:#ffffff; box-shadow:0 2px 6px rgba(15,23,42,0.06); box-sizing:border-box;"
+      >
+    </div>
+  </div>
+
+  <div style="margin-bottom:20px;">
+    <label style="display:flex; align-items:center; gap:12px; padding:12px 16px; min-height:48px; background:#e9f2ec; border:1px solid #c8ddd0; border-radius:14px; font-size:14px; font-weight:700; color:#1b4332; box-shadow:0 2px 6px rgba(15,23,42,0.04); cursor:pointer; box-sizing:border-box;">
+      <input type="checkbox" id="ag-prioritize-mes" style="width:19px; height:19px; accent-color:#2e7d32; cursor:pointer; flex-shrink:0;">
+      <span>Include Mes</span>
+    </label>
+  </div>
+
+  <div style="display:flex; gap:12px;">
+    <button type="button" onclick="toggleAutoGroupPanel()" style="flex:1; height:50px; background:#ffffff; color:#334155; border:1px solid #cbd5e1; border-radius:14px; font-weight:700; font-size:15px; box-shadow:0 2px 6px rgba(15,23,42,0.06); cursor:pointer;">
+      Close
+    </button>
+    <button type="button" onclick="runAutoGrouping(); toggleAutoGroupPanel();" style="flex:1.8; height:50px; background:linear-gradient(180deg, #358a39 0%, #276e2b 100%); color:#ffffff; border:none; border-radius:14px; font-weight:800; font-size:15px; cursor:pointer; box-shadow:0 6px 14px rgba(46,125,50,0.3);">
+      Show Circles
+    </button>
+  </div>
+
+</div>
+
+<script>
+let agLayerGroup = null;
+const AG_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const AG_COLORS = ['#00897b', '#ef6c00', '#3949ab', '#7cb342', '#5d4037', '#00acc1', '#2e7d32', '#6d4c41'];
+
+function ensureAgLayer() {
+  if (!map) return null;
+  if (!agLayerGroup) {
+    agLayerGroup = L.layerGroup().addTo(map);
+  }
+  return agLayerGroup;
+}
+
+function getAgDistrictOptions() {
+  const list = [];
+  const seen = new Set();
+
+  if (Array.isArray(window._topAreaOrder)) {
+    window._topAreaOrder.forEach(name => {
+      const clean = String(name || '').trim();
+      if (clean && !seen.has(clean)) {
+        seen.add(clean);
+        list.push(clean);
+      }
+    });
+  }
+
+  if (Array.isArray(allP)) {
+    allP.forEach(p => {
+      if (!p.isUniversity && p.district && p.district !== 'Lainnya') {
+        const clean = String(p.district).trim();
+        if (clean && !seen.has(clean)) {
+          seen.add(clean);
+          list.push(clean);
+        }
+      }
+    });
+  }
+
+  return list;
+}
+
+function populateAgDistricts() {
+  const hiddenInput = document.getElementById('ag-district');
+  const labelEl = document.getElementById('ag-district-label');
+  const listEl = document.getElementById('ag-district-list');
+  if (!hiddenInput || !labelEl || !listEl) return;
+
+  const list = getAgDistrictOptions();
+  let currentVal = hiddenInput.value || 'all';
+
+  if (currentVal === 'all' && typeof selD !== 'undefined' && selD && selD !== 'all' && list.includes(selD)) {
+    currentVal = selD;
+  }
+  if (currentVal !== 'all' && !list.includes(currentVal)) {
+    currentVal = 'all';
+  }
+
+  const defaultLabel = 'All';
+  hiddenInput.value = currentVal;
+  labelEl.textContent = currentVal === 'all' ? defaultLabel : currentVal;
+
+  const items = [{ value: 'all', label: defaultLabel }].concat(
+    list.map(d => ({ value: d, label: d }))
+  );
+
+  listEl.innerHTML = items.map(item => {
+    const isSelected = item.value === currentVal;
+    const safeVal = String(item.value).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const safeText = String(item.label).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const activeStyle = isSelected ? 'font-weight:800; color:#1a73e8; background:#eef5ff;' : 'font-weight:600; color:#222;';
+    return `<div class="ag-district-option" onclick="selectAgDistrict('${safeVal}')" style="${activeStyle}">${isSelected ? '✓ ' : ''}${safeText}</div>`;
+  }).join('');
+}
+
+function toggleAgDistrictDropdown() {
+  const listEl = document.getElementById('ag-district-list');
+  if (!listEl) return;
+  populateAgDistricts();
+  const isOpen = listEl.style.display === 'block';
+  listEl.style.display = isOpen ? 'none' : 'block';
+}
+
+document.addEventListener('pointerdown', function (e) {
+  const list = document.getElementById('ag-district-list');
+  const trigger = document.getElementById('ag-district-trigger');
+  if (!list || !trigger) return;
+  if (list.style.display === 'none') return;
+  if (trigger.contains(e.target) || list.contains(e.target)) return;
+
+  list.style.display = 'none';
+}, true);
+
+function selectAgDistrict(val) {
+  const hiddenInput = document.getElementById('ag-district');
+  const labelEl = document.getElementById('ag-district-label');
+  const listEl = document.getElementById('ag-district-list');
+  if (hiddenInput) hiddenInput.value = val;
+  if (labelEl) labelEl.textContent = val === 'all' ? 'All' : val;
+  if (listEl) listEl.style.display = 'none';
+  populateAgDistricts();
+
+  if (typeof selD !== 'undefined') {
+    selD = val;
+    const curD = document.getElementById('curD');
+    if (curD) curD.innerText = val === 'all' ? 'Semua Wilayah' : val;
+  }
+
+  if (typeof map !== 'undefined' && map && Array.isArray(allP)) {
+    if (val === 'all') {
+      if (typeof userLocation !== 'undefined' && userLocation && !isNaN(userLocation.lat) && !isNaN(userLocation.lon)) {
+        map.once('moveend', () => { if (typeof fP === 'function') fP(); });
+        map.setView([userLocation.lat, userLocation.lon], 17);
+      } else {
+        map.once('moveend', () => { if (typeof fP === 'function') fP(); });
+        map.setView([22.65, 120.35], 11);
+      }
+      if (typeof fP === 'function') fP();
+      return;
+    }
+
+    const targetPins = allP.filter(p => !p.isUniversity && p.district === val && !isNaN(parseFloat(p.lat)) && !isNaN(parseFloat(p.lon)));
+    if (targetPins.length > 0) {
+      const centerLat = targetPins.reduce((s, p) => s + parseFloat(p.lat), 0) / targetPins.length;
+      const centerLon = targetPins.reduce((s, p) => s + parseFloat(p.lon), 0) / targetPins.length;
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        if (typeof fP === 'function') fP();
+      };
+      map.once('moveend', finish);
+      map.setView([centerLat, centerLon], 15);
+      setTimeout(finish, 400);
+    } else if (typeof fP === 'function') {
+      fP();
+    }
+  }
+}
+
+function toggleAutoGroupPanel() {
+  if (typeof dIsActive !== 'undefined' && dIsActive) return;
+
+  const panel = document.getElementById('auto-group-panel');
+  const overlay = document.getElementById('auto-group-overlay');
+  const listEl = document.getElementById('ag-district-list');
+  if (!panel) return;
+  const nextShow = panel.style.display !== 'block';
+  if (nextShow && typeof closeNews === 'function') {
+    closeNews();
+  }
+  panel.style.display = nextShow ? 'block' : 'none';
+  if (overlay) overlay.style.display = nextShow ? 'block' : 'none';
+  if (listEl) listEl.style.display = 'none';
+  if (nextShow) {
+    populateAgDistricts();
+  }
+}
+
+(function setupInfoButtonLongPress() {
+  let pressTimer = null;
+  let isLongPress = false;
+  let startX = 0;
+  let startY = 0;
+  const LONG_PRESS_MS = 500;
+
+  function clearPressTimer() {
+    if (pressTimer) {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+    }
+  }
+
+  function bind() {
+    const btn = document.getElementById('infoBtn');
+    if (!btn) return;
+
+    btn.addEventListener('pointerdown', function(e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      isLongPress = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      clearPressTimer();
+
+      pressTimer = setTimeout(() => {
+        pressTimer = null;
+        isLongPress = true;
+        if (typeof toggleAutoGroupPanel === 'function') {
+          toggleAutoGroupPanel();
+        }
+      }, LONG_PRESS_MS);
+    });
+
+    btn.addEventListener('pointermove', function(e) {
+      if (!pressTimer) return;
+      if (Math.abs(e.clientX - startX) > 12 || Math.abs(e.clientY - startY) > 12) {
+        clearPressTimer();
+      }
+    });
+
+    btn.addEventListener('pointerup', clearPressTimer);
+    btn.addEventListener('pointercancel', clearPressTimer);
+    btn.addEventListener('pointerleave', clearPressTimer);
+
+    btn.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+    });
+
+    btn.addEventListener('click', function(e) {
+      if (isLongPress) {
+        isLongPress = false;
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if (typeof showNewsPopup === 'function') {
+        showNewsPopup();
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bind);
+  } else {
+    bind();
+  }
+})();
+
+function buildGroupSizes(peopleCount) {
+  const n = Math.max(1, parseInt(peopleCount, 10) || 2);
+  if (n === 1) return [1];
+  const groups = [];
+  let rem = n;
+  while (rem > 3) {
+    groups.push(2);
+    rem -= 2;
+  }
+  groups.push(rem);
+  return groups;
+}
+
+function getDistanceMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const toRad = deg => deg * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key !== 'Enter') return;
+  if (e.isComposing) return;
+
+  const panel = document.getElementById('auto-group-panel');
+  if (!panel || panel.style.display === 'none') return;
+
+  const activeTag = document.activeElement ? document.activeElement.tagName : '';
+  if (activeTag === 'BUTTON') return;
+
+  e.preventDefault();
+  if (typeof toggleAutoGroupPanel === 'function') {
+    toggleAutoGroupPanel();
+  }
+  if (typeof runAutoGrouping === 'function') {
+    const savedFitBounds = map && map.fitBounds ? map.fitBounds.bind(map) : null;
+    if (map && savedFitBounds) {
+      map.fitBounds = function() {};
+    }
+    runAutoGrouping();
+    if (map && savedFitBounds) {
+      map.fitBounds = savedFitBounds;
+    }
+  }
+});
+
+function runAutoGrouping() {
+  const layer = ensureAgLayer();
+  if (!layer || !Array.isArray(allP)) return;
+  layer.clearLayers();
+
+  if (typeof map !== 'undefined' && map && window._agContainerTouchStartHandler) {
+    map.getContainer().removeEventListener('touchstart', window._agContainerTouchStartHandler, { capture: true });
+    window._agContainerTouchStartHandler = null;
+  }
+
+  const listEl = document.getElementById('ag-district-list');
+  if (listEl) listEl.style.display = 'none';
+
+  const distEl = document.getElementById('ag-district');
+  const hoursEl = document.getElementById('ag-hours');
+  const peopleEl = document.getElementById('ag-people');
+
+  const distSel = distEl ? distEl.value : 'all';
+  const hoursVal = hoursEl ? hoursEl.value : '2';
+  const peopleVal = peopleEl ? (parseInt(peopleEl.value, 10) || 2) : 2;
+
+  const now = Date.now();
+  const isWithin180 = d => d && (now - new Date(d).getTime()) / 864e5 <= 180;
+  const isWithin365 = d => d && (now - new Date(d).getTime()) / 864e5 <= 365;
+
+  const isRejected365 = p => {
+    if (!p) return false;
+    if (p.hasil === 'Penolakan' || p.reject365) {
+      const refDate = p.tglKunjungan || p.tglBertemu;
+      if (refDate && isWithin365(refDate)) return true;
+    }
+    return false;
+  };
+
+  const getLastMetDateStr = p => {
+    if (!p) return '';
+    return String(p.tglBertemu || '').trim();
+  };
+
+  const isUnvisited = p => !getLastMetDateStr(p);
+
+  const getGroupPriorityRank = p => {
+    return isUnvisited(p) ? 0 : 1;
+  };
+
+  const isRecentMetRed = p => {
+    if (!p || p.hasil !== 'Bertemu') return false;
+    const b = String(p.tglBertemu || '').trim();
+    if (!b) return false;
+    return isWithin180(b);
+  };
+
+  const includeMes = !!document.getElementById('ag-prioritize-mes')?.checked;
+
+  const candidates = allP.filter(p => {
+    if (!p.lat || !p.lon || isNaN(parseFloat(p.lat)) || isNaN(parseFloat(p.lon))) return false;
+    if (!includeMes && p.jenis === 'Mes') return false;
+    if (distSel !== 'all' && p.district !== distSel) return false;
+    if (p.isUniversity) return false;
+    if (p.penyiar && String(p.penyiar).trim() !== '') return false;
+    if (isRejected365(p)) return false;
+    if (isRecentMetRed(p)) return false;
+    return true;
+  });
+
+  if (candidates.length === 0) return;
+
+  const getLastVisitTime = p => {
+    if (isUnvisited(p)) return -1;
+    const t = new Date(getLastMetDateStr(p)).getTime();
+    return isNaN(t) ? 0 : t;
+  };
+
+  candidates.sort((a, b) => {
+    const rankDiff = getGroupPriorityRank(a) - getGroupPriorityRank(b);
+    if (rankDiff !== 0) return rankDiff;
+    const timeDiff = getLastVisitTime(a) - getLastVisitTime(b);
+    if (timeDiff !== 0) return timeDiff;
+    return String(a.alamat || '').localeCompare(String(b.alamat || ''));
+  });
+
+  const groupSizes = buildGroupSizes(peopleVal);
+  const groupCount = groupSizes.length;
+  const h = parseFloat(hoursVal) || 2;
+  const targetPerGroup = h <= 1 ? 4 : (h < 2 ? 6 : 8);
+  const minKeepCount = h <= 1 ? 3 : (h < 2 ? 5 : 7);
+  const fallbackSmallCount = h <= 1 ? 2 : (h < 2 ? 3 : 4);
+
+  const usedPinKeys = new Set();
+  const getPinKey = p => `${p.isUniversity ? 'U' : 'N'}_${p.rowIndex}_${p.lat}_${p.lon}`;
+  const countUnvisited = pins => pins.filter(isUnvisited).length;
+
+  const collectClusterAround = (seed, desiredCount, maxRadiusMeters = 800) => {
+    const picked = [seed];
+    const pickedKeys = new Set([getPinKey(seed)]);
+    const stepRadii = [180, 350, 550, maxRadiusMeters].filter(r => r <= maxRadiusMeters);
+
+    for (const r of stepRadii) {
+      if (picked.length >= desiredCount) break;
+
+      while (picked.length < desiredCount) {
+        const cLat = picked.reduce((s, p) => s + parseFloat(p.lat), 0) / picked.length;
+        const cLon = picked.reduce((s, p) => s + parseFloat(p.lon), 0) / picked.length;
+
+        const pool = candidates.filter(c => {
+          const k = getPinKey(c);
+          if (usedPinKeys.has(k) || pickedKeys.has(k)) return false;
+          const dSeed = getDistanceMeters(parseFloat(seed.lat), parseFloat(seed.lon), parseFloat(c.lat), parseFloat(c.lon));
+          const dCenter = getDistanceMeters(cLat, cLon, parseFloat(c.lat), parseFloat(c.lon));
+          return dSeed <= maxRadiusMeters && Math.min(dSeed, dCenter) <= r;
+        });
+
+        if (pool.length === 0) break;
+
+        pool.sort((a, b) => {
+          const uDiff = (isUnvisited(b) ? 1 : 0) - (isUnvisited(a) ? 1 : 0);
+          if (uDiff !== 0) return uDiff;
+          const da = getDistanceMeters(cLat, cLon, parseFloat(a.lat), parseFloat(a.lon)) +
+                     getDistanceMeters(parseFloat(seed.lat), parseFloat(seed.lon), parseFloat(a.lat), parseFloat(a.lon)) * 0.35;
+          const db = getDistanceMeters(cLat, cLon, parseFloat(b.lat), parseFloat(b.lon)) +
+                     getDistanceMeters(parseFloat(seed.lat), parseFloat(seed.lon), parseFloat(b.lat), parseFloat(b.lon)) * 0.35;
+          return da - db;
+        });
+
+        const nextPin = pool[0];
+        picked.push(nextPin);
+        pickedKeys.add(getPinKey(nextPin));
+      }
+    }
+
+    return picked;
+  };
+
+  const calcCircleGeom = (pins, maxRadiusCap = 600) => {
+    const avgLat = pins.reduce((s, p) => s + parseFloat(p.lat), 0) / pins.length;
+    const avgLon = pins.reduce((s, p) => s + parseFloat(p.lon), 0) / pins.length;
+    let maxDist = 0;
+    pins.forEach(p => {
+      const d = getDistanceMeters(avgLat, avgLon, parseFloat(p.lat), parseFloat(p.lon));
+      if (d > maxDist) maxDist = d;
+    });
+    const padding = Math.min(Math.max(maxDist * 0.2, 25), 70);
+    const radiusMeters = Math.min(Math.max(maxDist + padding, 45), maxRadiusCap);
+    return { avgLat, avgLon, radiusMeters };
+  };
+
+  const overlapsExistingCircle = (geom, placedCircles, bufferMeters = 0) => {
+    return placedCircles.some(c => {
+      const centerDist = getDistanceMeters(geom.avgLat, geom.avgLon, c.avgLat, c.avgLon);
+      return centerDist < (geom.radiusMeters + c.radiusMeters + bufferMeters);
+    });
+  };
+
+  const buildShrunkCluster = (seed, desiredCount, minCount, placedCircles) => {
+    const fullCluster = collectClusterAround(seed, desiredCount);
+    const maxCount = Math.min(desiredCount, fullCluster.length);
+
+    for (let cnt = maxCount; cnt >= minCount; cnt--) {
+      const subPins = fullCluster.slice(0, cnt);
+      const geom = calcCircleGeom(subPins);
+      if (!overlapsExistingCircle(geom, placedCircles, 0)) {
+        return { pins: subPins, geom };
+      }
+    }
+    return null;
+  };
+
+  const refillClusterNearby = (basePins, desiredCount, placedCircles, maxNearMeters = 500) => {
+    const pins = [...basePins];
+    const pickedKeys = new Set(pins.map(getPinKey));
+
+    while (pins.length < desiredCount) {
+      const cLat = pins.reduce((s, p) => s + parseFloat(p.lat), 0) / pins.length;
+      const cLon = pins.reduce((s, p) => s + parseFloat(p.lon), 0) / pins.length;
+
+      const nearbyPool = candidates.filter(c => {
+        const k = getPinKey(c);
+        if (usedPinKeys.has(k) || pickedKeys.has(k)) return false;
+        const dCenter = getDistanceMeters(cLat, cLon, parseFloat(c.lat), parseFloat(c.lon));
+        return dCenter <= maxNearMeters;
+      });
+
+      if (nearbyPool.length === 0) break;
+
+      nearbyPool.sort((a, b) => {
+        const uDiff = (isUnvisited(b) ? 1 : 0) - (isUnvisited(a) ? 1 : 0);
+        if (uDiff !== 0) return uDiff;
+        const timeDiff = getLastVisitTime(a) - getLastVisitTime(b);
+        if (timeDiff !== 0) return timeDiff;
+        const da = getDistanceMeters(cLat, cLon, parseFloat(a.lat), parseFloat(a.lon));
+        const db = getDistanceMeters(cLat, cLon, parseFloat(b.lat), parseFloat(b.lon));
+        return da - db;
+      });
+
+      let added = false;
+      for (const nextCand of nearbyPool) {
+        const trialPins = [...pins, nextCand];
+        const trialGeom = calcCircleGeom(trialPins);
+        if (!overlapsExistingCircle(trialGeom, placedCircles, 0)) {
+          pins.push(nextCand);
+          pickedKeys.add(getPinKey(nextCand));
+          added = true;
+          break;
+        }
+      }
+
+      if (!added) break;
+    }
+
+    return { pins, geom: calcCircleGeom(pins) };
+  };
+
+  const circleEntries = [];
+  const placedCircles = [];
+
+  for (let g = 0; g < groupCount; g++) {
+    const remainingCandidates = candidates.filter(c => !usedPinKeys.has(getPinKey(c)));
+    if (remainingCandidates.length === 0) break;
+
+    let bestCandidate = null;
+    for (const cand of remainingCandidates) {
+      const base = buildShrunkCluster(cand, targetPerGroup, minKeepCount, placedCircles);
+      if (!base) continue;
+      const filled = refillClusterNearby(base.pins, targetPerGroup, placedCircles, 500);
+      const unvisitedCnt = countUnvisited(filled.pins);
+
+      if (
+        !bestCandidate ||
+        unvisitedCnt > bestCandidate.unvisitedCnt ||
+        (unvisitedCnt === bestCandidate.unvisitedCnt && filled.pins.length > bestCandidate.pins.length)
+      ) {
+        bestCandidate = { ...filled, unvisitedCnt };
+      }
+
+      if (unvisitedCnt > 0) break;
+    }
+
+    if (!bestCandidate) break;
+
+    bestCandidate.pins.forEach(p => usedPinKeys.add(getPinKey(p)));
+    const entry = { pins: bestCandidate.pins, ...bestCandidate.geom, isFallback: false };
+    circleEntries.push(entry);
+    placedCircles.push(entry);
+  }
+
+  while (circleEntries.length < groupCount) {
+    const remaining = candidates.filter(c => !usedPinKeys.has(getPinKey(c)));
+    if (remaining.length === 0) break;
+
+    let placedFallback = null;
+
+    for (const seed of remaining) {
+      const seedLat = parseFloat(seed.lat);
+      const seedLon = parseFloat(seed.lon);
+
+      const nearby = remaining
+        .filter(p => getPinKey(p) !== getPinKey(seed))
+        .map(p => ({
+          pin: p,
+          dist: getDistanceMeters(seedLat, seedLon, parseFloat(p.lat), parseFloat(p.lon))
+        }))
+        .sort((a, b) => {
+          const uDiff = (isUnvisited(b.pin) ? 1 : 0) - (isUnvisited(a.pin) ? 1 : 0);
+          if (uDiff !== 0) return uDiff;
+          return a.dist - b.dist;
+        });
+
+      const maxTryCount = Math.min(fallbackSmallCount, nearby.length + 1);
+      for (let cnt = maxTryCount; cnt >= 1; cnt--) {
+        const trialPins = [seed];
+        for (let i = 0; i < cnt - 1; i++) {
+          trialPins.push(nearby[i].pin);
+        }
+        const geom = calcCircleGeom(trialPins, 350);
+        if (!overlapsExistingCircle(geom, placedCircles, 0)) {
+          placedFallback = {
+            pins: trialPins,
+            ...geom,
+            radiusMeters: Math.max(geom.radiusMeters, 45),
+            isFallback: true
+          };
+          break;
+        }
+      }
+
+      if (placedFallback) break;
+    }
+
+    if (!placedFallback) break;
+
+    placedFallback.pins.forEach(p => usedPinKeys.add(getPinKey(p)));
+    circleEntries.push(placedFallback);
+    placedCircles.push(placedFallback);
+  }
+
+  let activeCircles = circleEntries
+    .filter(e => e && Array.isArray(e.pins) && e.pins.length > 0 && (e.isFallback || e.pins.length >= minKeepCount))
+    .map((e, idx) => ({
+      ...e,
+      letter: AG_LETTERS[idx] || String(idx + 1),
+      color: AG_COLORS[idx % AG_COLORS.length],
+      currentCenter: L.latLng(e.avgLat, e.avgLon),
+      currentRadius: e.radiusMeters
+    }));
+
+  const boundsPts = [];
+  activeCircles.forEach(item => {
+    item.pins.forEach(p => {
+      boundsPts.push([parseFloat(p.lat), parseFloat(p.lon)]);
+    });
+  });
+
+  const clampRadius = (meters) => Math.min(Math.max(meters, 25), 2000);
+  const mapContainer = map.getContainer();
+
+  const metersToLatDeg = (meters) => (meters / 6371000) * (180 / Math.PI);
+
+  const getBottomBadgeLatLng = (centerLatLng, radiusMeters) => {
+    return L.latLng(
+      centerLatLng.lat - metersToLatDeg(radiusMeters),
+      centerLatLng.lng
+    );
+  };
+
+  const getCenterFromBottomBadgeLatLng = (bottomLatLng, radiusMeters) => {
+    return L.latLng(
+      bottomLatLng.lat + metersToLatDeg(radiusMeters),
+      bottomLatLng.lng
+    );
+  };
+
+  renderAllAgCircles();
+
+  function renderAllAgCircles() {
+    layer.clearLayers();
+    if (window._agContainerTouchStartHandler) {
+      mapContainer.removeEventListener('touchstart', window._agContainerTouchStartHandler, { capture: true });
+      window._agContainerTouchStartHandler = null;
+    }
+
+    activeCircles.forEach((item, idx) => {
+      item.letter = AG_LETTERS[idx] || String(idx + 1);
+      item.color = AG_COLORS[idx % AG_COLORS.length];
+      if (typeof item.memberName !== 'string') {
+        item.memberName = '';
+      }
+    });
+
+    const circleControllers = [];
+    let isAnyBadgeDragging = false;
+    let justDraggedBadge = false;
+
+    const escapeHtml = (str) =>
+      String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const getClientPoint = (e) => {
+      if (e.touches && e.touches.length > 0) {
+        return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+      if (e.changedTouches && e.changedTouches.length > 0) {
+        return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+      }
+      return { x: e.clientX, y: e.clientY };
+    };
+
+    const isPointOnAnyBadge = (clientX, clientY) => {
+      if (isAnyBadgeDragging) return true;
+      const target = document.elementFromPoint(clientX, clientY);
+      if (target && target.closest && target.closest('.ag-center-badge')) {
+        return true;
+      }
+      const rect = mapContainer.getBoundingClientRect();
+      const touchPt = L.point(clientX - rect.left, clientY - rect.top);
+      return activeCircles.some(c => {
+        if (!c.currentCenter || !map) return false;
+        const bottomLatLng = getBottomBadgeLatLng(c.currentCenter, c.currentRadius);
+        const badgePt = map.latLngToContainerPoint(bottomLatLng);
+        return touchPt.distanceTo(badgePt) <= 28;
+      });
+    };
+
+    activeCircles.forEach((item) => {
+      const circle = L.circle(item.currentCenter, {
+        radius: item.currentRadius,
+        color: item.color,
+        weight: 4,
+        opacity: 0.92,
+        fillColor: item.color,
+        fillOpacity: 0.16
+      }).addTo(layer);
+
+      const badge = L.divIcon({
+        className: 'custom-div-icon',
+        html: `<div class="ag-center-badge" style="background:${item.color}; color:#fff; border:2.5px solid #fff; border-radius:50%; width:36px; height:36px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:18px; line-height:1; box-shadow:0 4px 10px rgba(0,0,0,0.38); touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none;">${item.letter}</div>`,
+        iconSize: [36, 36],
+        iconAnchor: [18, 18]
+      });
+
+      const centerMarker = L.marker(getBottomBadgeLatLng(item.currentCenter, item.currentRadius), {
+        icon: badge,
+        draggable: true
+      }).addTo(layer);
+
+      const getTopNameLatLng = () => L.latLng(
+        item.currentCenter.lat + metersToLatDeg(item.currentRadius),
+        item.currentCenter.lng
+      );
+
+      let topNameMarker = null;
+      const trimmedName = (item.memberName || '').trim();
+      if (trimmedName) {
+        const topNameIcon = L.divIcon({
+          className: 'custom-div-icon',
+          html: `<div style="display:flex; justify-content:center; pointer-events:none;"><div style="background:rgba(15,23,42,0.94); color:#fff; padding:4px 12px; border-radius:999px; font-size:16px; font-weight:900; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.42); border:2px solid #fff; letter-spacing:0.03em;">${escapeHtml(trimmedName)}</div></div>`,
+          iconSize: [180, 36],
+          iconAnchor: [90, 38]
+        });
+        topNameMarker = L.marker(getTopNameLatLng(), {
+          icon: topNameIcon,
+          interactive: false
+        }).addTo(layer);
+      }
+
+      const syncBadgePosition = () => {
+        centerMarker.setLatLng(getBottomBadgeLatLng(item.currentCenter, item.currentRadius));
+        if (topNameMarker) {
+          topNameMarker.setLatLng(getTopNameLatLng());
+        }
+      };
+
+      let isResizing = false;
+
+      const isTouchOnCircleEdge = (clientX, clientY) => {
+        if (isAnyBadgeDragging || isPointOnAnyBadge(clientX, clientY)) return false;
+        if (!map || !circle._map) return false;
+        const rect = mapContainer.getBoundingClientRect();
+        const touchPt = L.point(clientX - rect.left, clientY - rect.top);
+        const centerPt = map.latLngToContainerPoint(item.currentCenter);
+        const eastLatLng = L.latLng(
+          item.currentCenter.lat,
+          item.currentCenter.lng + (item.currentRadius / (6371000 * Math.max(Math.cos(item.currentCenter.lat * Math.PI / 180), 0.1))) * (180 / Math.PI)
+        );
+        const eastPt = map.latLngToContainerPoint(eastLatLng);
+        const radiusPx = Math.abs(eastPt.x - centerPt.x);
+        const distFromCenterPx = touchPt.distanceTo(centerPt);
+        return Math.abs(distFromCenterPx - radiusPx) <= 24;
+      };
+
+      const updateRadiusByClientXY = (clientX, clientY) => {
+        if (!map) return;
+        const rect = mapContainer.getBoundingClientRect();
+        const touchLatLng = map.containerPointToLatLng(L.point(clientX - rect.left, clientY - rect.top));
+        const newRadius = clampRadius(
+          getDistanceMeters(item.currentCenter.lat, item.currentCenter.lng, touchLatLng.lat, touchLatLng.lng)
+        );
+        item.currentRadius = newRadius;
+        circle.setRadius(newRadius);
+        syncBadgePosition();
+      };
+
+      const onDocumentMove = (e) => {
+        if (!isResizing) return;
+        if (isAnyBadgeDragging) {
+          stopResizing();
+          return;
+        }
+        if (typeof dIsActive !== 'undefined' && dIsActive) {
+          stopResizing();
+          return;
+        }
+        if (e.touches && e.touches.length >= 2) {
+          stopResizing();
+          return;
+        }
+        if (e.cancelable) e.preventDefault();
+        const pt = getClientPoint(e);
+        updateRadiusByClientXY(pt.x, pt.y);
+      };
+
+      const stopResizing = () => {
+        if (!isResizing) return;
+        isResizing = false;
+        window.removeEventListener('mousemove', onDocumentMove, { capture: true });
+        window.removeEventListener('mouseup', stopResizing, { capture: true });
+        window.removeEventListener('touchmove', onDocumentMove, { capture: true });
+        window.removeEventListener('touchend', stopResizing, { capture: true });
+        window.removeEventListener('touchcancel', stopResizing, { capture: true });
+        if (map && map.dragging && !isAnyBadgeDragging) {
+          setTimeout(() => {
+            if (!isResizing && !isAnyBadgeDragging && map.dragging) map.dragging.enable();
+          }, 30);
+        }
+      };
+
+      const beginResizing = (e, clientX, clientY) => {
+        if (typeof dIsActive !== 'undefined' && dIsActive) return;
+        if (isAnyBadgeDragging || isPointOnAnyBadge(clientX, clientY)) return;
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+
+        isResizing = true;
+        if (map && map.dragging) map.dragging.disable();
+        updateRadiusByClientXY(clientX, clientY);
+
+        window.addEventListener('mousemove', onDocumentMove, { passive: false, capture: true });
+        window.addEventListener('mouseup', stopResizing, { capture: true });
+        window.addEventListener('touchmove', onDocumentMove, { passive: false, capture: true });
+        window.addEventListener('touchend', stopResizing, { capture: true });
+        window.addEventListener('touchcancel', stopResizing, { capture: true });
+      };
+
+      circleControllers.push({ isTouchOnCircle: isTouchOnCircleEdge, beginResizing });
+
+      circle.on('mousedown', (e) => {
+        if (typeof dIsActive !== 'undefined' && dIsActive) return;
+        const pt = e.originalEvent ? { x: e.originalEvent.clientX, y: e.originalEvent.clientY } : { x: 0, y: 0 };
+        if (isPointOnAnyBadge(pt.x, pt.y)) return;
+        if (e.originalEvent) {
+          L.DomEvent.stopPropagation(e.originalEvent);
+        }
+        beginResizing(e.originalEvent || e, pt.x, pt.y);
+      });
+
+      const openBadgeActionPopup = () => {
+        if (typeof dIsActive !== 'undefined' && dIsActive) return;
+        const existing = document.getElementById('ag-delete-confirm-modal');
+        if (existing) existing.remove();
+
+        const modal = document.createElement('div');
+        modal.id = 'ag-delete-confirm-modal';
+        modal.style.cssText = 'position:fixed; inset:0; background:rgba(15,23,42,0.45); z-index:20050; display:flex; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;';
+
+        modal.innerHTML = `
+          <div style="background:#fff; width:min(320px, 100%); border-radius:18px; padding:20px 18px; box-shadow:0 14px 34px rgba(0,0,0,0.28); text-align:center; font-family:sans-serif;">
+            <div style="font-size:17px; font-weight:800; color:#0f172a; margin-bottom:12px;">
+              Group "${item.letter}"
+            </div>
+            <input id="ag-member-name-input" type="text" value="${escapeHtml(item.memberName || '')}" placeholder="Enter name" style="width:100%; height:44px; border:1px solid #cbd5e1; border-radius:12px; padding:0 12px; font-size:16px; box-sizing:border-box; margin-bottom:14px; outline:none;" />
+            <div style="display:flex; gap:10px; margin-bottom:10px;">
+              <button id="ag-name-cancel-btn" type="button" style="flex:1; height:42px; border:1px solid #cbd5e1; border-radius:12px; background:#f8fafc; color:#334155; font-size:15px; font-weight:700; cursor:pointer;">
+                Cancel
+              </button>
+              <button id="ag-name-save-btn" type="button" style="flex:1; height:42px; border:none; border-radius:12px; background:#2563eb; color:#fff; font-size:15px; font-weight:800; cursor:pointer;">
+                Save
+              </button>
+            </div>
+            <button id="ag-del-ok-btn" type="button" style="width:100%; height:40px; border:none; border-radius:12px; background:#fee2e2; color:#dc2626; font-size:14px; font-weight:800; cursor:pointer;">
+              Delete "${item.letter}"
+            </button>
+          </div>
+        `;
+
+        const closeModal = () => {
+          modal.remove();
+        };
+
+        const saveName = () => {
+          const inp = modal.querySelector('#ag-member-name-input');
+          item.memberName = inp ? inp.value.trim() : '';
+          closeModal();
+          renderAllAgCircles();
+        };
+
+        modal.addEventListener('click', (ev) => {
+          if (ev.target === modal) closeModal();
+        });
+
+        const nameInput = modal.querySelector('#ag-member-name-input');
+        if (nameInput) {
+          const formatAfterComma = (val) =>
+            val.replace(/(?:^|[,，]\s*| )([a-z])/g, (match, ch) => match.slice(0, -1) + ch.toUpperCase());
+
+          nameInput.addEventListener('input', (ev) => {
+            if (ev.isComposing) return;
+            const start = nameInput.selectionStart;
+            const end = nameInput.selectionEnd;
+            const formatted = formatAfterComma(nameInput.value);
+            if (formatted !== nameInput.value) {
+              nameInput.value = formatted;
+              if (typeof start === 'number' && typeof end === 'number') {
+                nameInput.setSelectionRange(start, end);
+              }
+            }
+          });
+
+          nameInput.addEventListener('compositionend', () => {
+            const start = nameInput.selectionStart;
+            const end = nameInput.selectionEnd;
+            const formatted = formatAfterComma(nameInput.value);
+            if (formatted !== nameInput.value) {
+              nameInput.value = formatted;
+              if (typeof start === 'number' && typeof end === 'number') {
+                nameInput.setSelectionRange(start, end);
+              }
+            }
+          });
+
+          nameInput.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' && !ev.isComposing) {
+              ev.preventDefault();
+              saveName();
+            }
+          });
+          setTimeout(() => {
+            nameInput.focus();
+            nameInput.setSelectionRange(nameInput.value.length, nameInput.value.length);
+          }, 30);
+        }
+
+        modal.querySelector('#ag-name-cancel-btn').addEventListener('click', closeModal);
+        modal.querySelector('#ag-name-save-btn').addEventListener('click', saveName);
+        modal.querySelector('#ag-del-ok-btn').addEventListener('click', () => {
+          closeModal();
+          activeCircles = activeCircles.filter(c => c !== item);
+          if (typeof showToast === 'function') {
+            showToast(`Deleted ${item.letter}`);
+          }
+          renderAllAgCircles();
+        });
+
+        document.body.appendChild(modal);
+      };
+
+      centerMarker.on('click', (e) => {
+        if (typeof dIsActive !== 'undefined' && dIsActive) return;
+        if (e && e.originalEvent) {
+          L.DomEvent.stopPropagation(e.originalEvent);
+        }
+        if (justDraggedBadge) {
+          justDraggedBadge = false;
+          return;
+        }
+        openBadgeActionPopup();
+      });
+
+      centerMarker.on('dragstart', (e) => {
+        if (typeof dIsActive !== 'undefined' && dIsActive) {
+          isAnyBadgeDragging = false;
+          if (e.target._drag) e.target._drag._onDragEnd(e);
+          return;
+        }
+        justDraggedBadge = true;
+        isAnyBadgeDragging = true;
+        if (map && map.dragging) map.dragging.disable();
+      });
+
+      centerMarker.on('drag', (e) => {
+        if (typeof dIsActive !== 'undefined' && dIsActive) return;
+        justDraggedBadge = true;
+        const bottomPos = e.target.getLatLng();
+        item.currentCenter = getCenterFromBottomBadgeLatLng(bottomPos, item.currentRadius);
+        circle.setLatLng(item.currentCenter);
+        if (topNameMarker) topNameMarker.setLatLng(getTopNameLatLng());
+      });
+
+      centerMarker.on('dragend', (e) => {
+        isAnyBadgeDragging = false;
+        if (map && map.dragging) map.dragging.enable();
+        const bottomPos = e.target.getLatLng();
+        item.currentCenter = getCenterFromBottomBadgeLatLng(bottomPos, item.currentRadius);
+        circle.setLatLng(item.currentCenter);
+        syncBadgePosition();
+        setTimeout(() => {
+          justDraggedBadge = false;
+        }, 80);
+      });
+    });
+
+    if (circleControllers.length > 0) {
+      window._agContainerTouchStartHandler = (e) => {
+        if (typeof dIsActive !== 'undefined' && dIsActive) return;
+        if (isAnyBadgeDragging) return;
+        if (!e.touches || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        if (isPointOnAnyBadge(t.clientX, t.clientY)) return;
+        const hit = circleControllers.find(ctrl => ctrl.isTouchOnCircle(t.clientX, t.clientY));
+        if (hit) {
+          hit.beginResizing(e, t.clientX, t.clientY);
+        }
+      };
+      mapContainer.addEventListener('touchstart', window._agContainerTouchStartHandler, { passive: false, capture: true });
+    }
+  }
+
+  if (distSel !== 'all') {
+    selD = distSel;
+    const curD = document.getElementById('curD');
+    if (curD) curD.innerText = distSel;
+  }
+
+  if (boundsPts.length > 0) {
+    map.fitBounds(L.latLngBounds(boundsPts).pad(0.22));
+    setTimeout(() => {
+      if (typeof fP === 'function') fP();
+    }, 350);
+  } else if (typeof fP === 'function') {
+    fP();
+  }
+}
+</script>
+
+<div id="plus-overlay" onclick="closePlusModal()">
+<div id="plus-modal" class="plus-modal-large" onclick="event.stopPropagation()">
+  <div class="p-header" style="font-size:20px; padding-left:14px; padding-right:14px; white-space:nowrap;">Tambahan Alamat Baru</div>
+  <div class="p-body">
+    <div class="form-group" style="position:relative;">
+      <label>📤 Pelapor（報告者）<span style="color:red"> *</span></label>
+      <div id="reporter-trigger" onclick="toggleReporterDropdown()" style="width:100%; height:46px; padding:12px 10px; border:1px solid #ccc; border-radius:8px; background:#fff; font-size:16px; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+        <span id="reporter-label" style="color:#1a73e8;">-- Pilih --</span>
+        <span style="color:#666; font-size:12px;">▼</span>
+      </div>
+      <select id="new-reporter" style="display:none !important;">
+        <option value="">-- Pilih --</option>
+      </select>
+      <div id="reporter-dropdown" style="display:none; border:1px solid #ccc; border-radius:8px; background:#fff; margin-top:4px; box-shadow:0 6px 18px rgba(0,0,0,0.15); overflow:hidden;">
+        <input type="text" id="new-reporter-search" placeholder="Cari pelapor..." oninput="renderReporterList()" style="height:38px !important; min-height:38px !important; max-height:38px !important; padding:6px 10px !important; border:none !important; border-bottom:1px solid #eee !important; border-radius:0 !important; font-size:16px;">
+        <div id="reporter-list-items" style="max-height:170px; overflow-y:auto; -webkit-overflow-scrolling:touch;"></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>📍 Kota / Distrik<span style="color:red"> *</span></label>
+      <select id="new-alamat-dist" onchange="checkDuplicateRealtime()">
+        <option value="">-- Pilih --</option>
+        <optgroup label="高雄市">
+          <option value="高雄市鼓山區">高雄市鼓山區</option><option value="高雄市左營區">高雄市左營區</option><option value="高雄市楠梓區">高雄市楠梓區</option><option value="高雄市橋頭區">高雄市橋頭區</option><option value="高雄市三民區">高雄市三民區</option><option value="高雄市新興區">高雄市新興區</option><option value="高雄市前金區">高雄市前金區</option><option value="高雄市鹽埕區">高雄市鹽埕區</option><option value="高雄市苓雅區">高雄市苓雅區</option><option value="高雄市大社區">高雄市大社區</option><option value="高雄市仁武區">高雄市仁武區</option><option value="高雄市鳥松區">高雄市鳥松區</option><option value="高雄市大樹區">高雄市大樹區</option><option value="高雄市鳳山區">高雄市鳳山區</option><option value="高雄市大寮區">高雄市大寮區</option><option value="高雄市林園區">高雄市林園區</option><option value="高雄市前鎮區">高雄市前鎮區</option><option value="高雄市小港區">高雄市小港區</option><option value="高雄市旗津區">高雄市旗津區</option><option value="高雄市旗山區">高雄市旗山區</option><option value="高雄市美濃區">高雄市美濃區</option><option value="高雄市六龜區">高雄市六龜區</option>
+        </optgroup>
+        <optgroup label="屏東縣">
+          <option value="屏東縣屏東市">屏東縣屏東市</option><option value="屏東縣九如鄉">屏東縣九如鄉</option><option value="屏東縣里港鄉">屏東縣里港鄉</option><option value="屏東縣高樹鄉">屏東縣高樹鄉</option><option value="屏東縣鹽埔鄉">屏東縣鹽埔鄉</option><option value="屏東縣長治鄉">屏東縣長治鄉</option><option value="屏東縣内埔鄉">屏東縣内埔鄉</option><option value="屏東縣万丹鄉">屏東縣万丹鄉</option><option value="屏東縣竹田鄉">屏東縣竹田鄉</option><option value="屏東縣万巒鄉">屏東縣万巒鄉</option><option value="屏東縣潮州鎮">屏東縣潮州鎮</option><option value="屏東縣新園鄉">屏東縣新園鄉</option><option value="屏東縣崁頂鄉">屏東縣崁頂鄉</option><option value="屏東縣南州鄉">屏東縣南州鄉</option><option value="屏東縣東港鎮">屏東縣東港鎮</option><option value="屏東縣林邊鄉">屏東縣林邊鄉</option><option value="屏東縣新埤鄉">屏東縣新埤鄉</option><option value="屏東縣佳冬鄉">屏東縣佳冬鄉</option><option value="屏東縣枋寮鄉">屏東縣枋寮鄉</option><option value="屏東縣恒春鎮">屏東縣恒春鎮</option><option value="屏東縣満州鄉">屏東縣満州鄉</option><option value="屏東縣牡丹鄉">屏東縣牡丹鄉</option><option value="屏東縣霧台鄉">屏東縣霧台鄉</option><option value="屏東縣泰武鄉">屏東縣泰武鄉</option><option value="屏東縣麟洛鄉">屏東縣麟洛鄉</option><option value="屏東縣瑪家鄉">屏東縣瑪家鄉</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>📌 Detail alamat<span style="color:red"> *</span></label>
+      <input type="text" id="new-detail" placeholder="Lewati Kota / Distrik" oninput="checkDuplicateRealtime()">
+      <div id="duplicate-warning" style="display: none; color: #d93025; font-size: 12px; font-weight: bold; margin-top: 4px;"></div>
+    </div>
+
+    <div class="form-group">
+      <label>💬 Catatan</label>
+      <textarea id="new-catatan" rows="3" placeholder="Informasi tambahan"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>📝 Hasil<span style="color:red">*</span></label>
+      <select id="new-hasil">
+        <option value="">-- Pilih --</option>
+        <option value="Bertemu">Bertemu</option>
+        <option value="Tidak">Tidak ada</option>
+        <option value="Belum dikunjungi">Belum dikunjungi</option>
+        <option value="Penolakan">Penolakan</option>
+      </select>
+    </div>
+
+    <div style="font-weight: bold; color: #34A853; margin-bottom: 12px; font-size: 14px; border-left: 4px solid #34A853; padding-left: 10px;">Hari Ini: <span id="new-display-today"></span>
+    </div>
+
+    <div class="form-group">
+      <label>🗓️ Tanggal Terakhir Bertemu</label>
+      <input type="text" id="new-tgl-bertemu" class="date-input" placeholder="yyyy-mm-dd" readonly>
+    </div>
+
+    <div class="form-group">
+      <label>🗓️ Tanggal Terakhir Kunjungan</label>
+      <input type="text" id="new-tgl-kunjungan" class="date-input" placeholder="yyyy-mm-dd" readonly>
+    </div>
+
+    <div class="form-group">
+      <label>🌐 Agama</label>
+      <select id="new-agama">
+        <option value="">-- Pilih --</option>
+        <option value="M">M</option>
+        <option value="K">K</option>
+        <option value="Lain-lain">Lain-lain</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>🏢 Jenis Bangunan<span style="color:red"> *</span></label>
+      <select id="new-jenis">
+        <option value="">-- Pilih --</option>
+        <option value="Rumah">Rumah</option>
+        <option value="Mes">Mes</option>
+        <option value="Toko">Toko</option>
+      </select>
+    </div>
+
+    <div class="form-group" style="position:relative;">
+      <label>👤 Penyiar</label>
+      <div id="new-penyiar-trigger" onclick="toggleNewPenyiarDropdown()" style="width:100%; height:46px; padding:12px 10px; border:1px solid #ccc; border-radius:8px; background:#fff; font-size:16px; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+        <span id="new-penyiar-label" style="color:#1a73e8;">-- Pilih --</span>
+        <span style="color:#666; font-size:12px;">▼</span>
+      </div>
+      <select id="new-penyiar" style="display:none !important;">
+        <option value="">-- Pilih --</option>
+      </select>
+      <div id="new-penyiar-dropdown" style="display:none; border:1px solid #ccc; border-radius:8px; background:#fff; margin-top:4px; box-shadow:0 6px 18px rgba(0,0,0,0.15); overflow:hidden;">
+        <input type="text" id="new-penyiar-search" placeholder="Cari penyiar..." oninput="renderNewPenyiarList()" style="height:38px !important; min-height:38px !important; max-height:38px !important; padding:6px 10px !important; border:none !important; border-bottom:1px solid #eee !important; border-radius:0 !important; font-size:16px;">
+        <div id="new-penyiar-list-items" style="max-height:170px; overflow-y:auto; -webkit-overflow-scrolling:touch;"></div>
+      </div>
+    </div>
+
+    <div style="font-size: 13px; color: #5f370e; background: #fef7e0; border: 1px solid #f9ab00; padding: 12px; border-radius: 8px; margin-bottom: 8px; line-height: 1.4;">
+  ⚠️ Pin diproses otomatis harian. Jika belum muncul setelah 2–3 hari, beri tahu kami.
+</div>
+
+<div style="font-size: 13px; color: #5f370e; background: #fef7e0; border: 1px solid #f9ab00; padding: 12px; border-radius: 8px; margin-bottom: 12px; line-height: 1.4;">
+  ⚠️ 釘選每天自動處理。2～3 天後若沒出現，請告訴我們。
+</div>
+
+    <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px;">
+      <button id="btn-add-save" type="button" onclick="saveNewAddress()"
+              style="width: 100%; padding: 16px; background: #34A853; color: white; border: none; border-radius: 10px; font-weight: bold; font-size: 18px; cursor: pointer;">
+        SIMPAN DATA
+      </button>
+      <button type="button" onclick="closePlusModal()"
+              style="width: 100%; padding: 10px; background: #eee; color: #777; border: none; border-radius: 10px; font-size: 17px; font-weight: bold; cursor: pointer;">
+        Batal
+      </button>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</html>
