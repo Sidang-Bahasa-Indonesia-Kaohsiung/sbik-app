@@ -690,6 +690,7 @@ if (typeof window.google === 'undefined') {
             withFailureHandler(fn) { return makeRunner(onSuccess, fn); },
             getPublishers(...a) { call('getPublishers', a, false); },
             searchCrew(...a) { call('searchCrew', a, false); },
+            getAllCrew(...a) { call('getAllCrew', a, false); },
             renameShip(...a) { call('renameShip', a, true); },
             deleteShip(...a) { call('deleteShip', a, true); },
             addCrew(...a) { call('addCrew', a, true); },
@@ -707,17 +708,65 @@ let timeoutId, allDataCache = [], cachedPublisherNames = [], isNewMode = false;
 let currentShipIndex = null, currentCrewIndex = null;
 let currentOldShipName = "";
 let currentSearchKeyword = "";
+let rawCrewListCache = null;
+let isFetchingCrewList = false;
 
 const shipColorPalette = [
   { border: "#059669", badgeBg: "#ecfdf5", badgeText: "#047857" },
   { border: "#ea580c", badgeBg: "#fff7ed", badgeText: "#c2410c" }
 ];
 
+function loadAllCrewList(forceRefresh, onDone) {
+  if (!forceRefresh && Array.isArray(rawCrewListCache)) {
+    if (onDone) onDone(rawCrewListCache);
+    return;
+  }
+  if (isFetchingCrewList) return;
+  isFetchingCrewList = true;
+
+  google.script.run
+    .withSuccessHandler(rows => {
+      isFetchingCrewList = false;
+      rawCrewListCache = Array.isArray(rows) ? rows : [];
+      if (onDone) onDone(rawCrewListCache);
+    })
+    .withFailureHandler(err => {
+      isFetchingCrewList = false;
+      console.error(err);
+    })
+    .getAllCrew(!!forceRefresh);
+}
+
+function filterCrewLocal(rows, keyword) {
+  const cleanKeyword = String(keyword || "").toLowerCase().replace(/\s+/g, "");
+  if (!cleanKeyword) return [];
+
+  const shipMap = {};
+  for (let i = 0; i < rows.length; i++) {
+    const item = rows[i];
+    const actualShip = String(item.ship || "").trim();
+    const actualCrew = String(item.crew || "").trim();
+    if (!actualShip) continue;
+
+    const normShip = actualShip.toLowerCase().replace(/\s+/g, "");
+    const normCrew = actualCrew.toLowerCase().replace(/\s+/g, "");
+    if (normShip.indexOf(cleanKeyword) !== -1 || (normCrew !== "" && normCrew.indexOf(cleanKeyword) !== -1)) {
+      if (!shipMap[actualShip]) shipMap[actualShip] = { ship: actualShip, crews: [] };
+      shipMap[actualShip].crews.push(item);
+    }
+  }
+  const results = Object.values(shipMap);
+  results.sort((a, b) => (a.ship || "").localeCompare(b.ship || ""));
+  return results;
+}
+
 window.onload = function() { 
   google.script.run.withSuccessHandler(p => { 
     cachedPublisherNames = p; 
     updatePublisherSelect(""); 
   }).getPublishers(); 
+
+  loadAllCrewList(false);
 
   const modal = document.getElementById("editModal");
   modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
@@ -744,20 +793,20 @@ function search(k){
   }
 
   updateAddButtonText(kw);
+
+  if (Array.isArray(rawCrewListCache)) {
+    showResult(filterCrewLocal(rawCrewListCache, kw));
+    return;
+  }
   
   timeoutId = setTimeout(() => {
     const requestedKeyword = kw;
-    google.script.run
-      .withSuccessHandler(data => {
-        if (requestedKeyword === currentSearchKeyword) {
-          showResult(data);
-        }
-      })
-      .withFailureHandler(err => {
-        console.error(err);
-      })
-      .searchCrew(requestedKeyword);
-  }, 250);
+    loadAllCrewList(false, rows => {
+      if (requestedKeyword === currentSearchKeyword) {
+        showResult(filterCrewLocal(rows, requestedKeyword));
+      }
+    });
+  }, 150);
 }
 
 function showResult(data){
@@ -870,6 +919,8 @@ function saveShipRename() {
       toast.style.display = "block";
       setTimeout(() => {
         toast.style.display = "none";
+        rawCrewListCache = null;
+        loadAllCrewList(true);
         document.getElementById("searchInput").value = "";
         search("");
         toast.innerHTML = "✅ Berhasil disimpan!";
@@ -911,6 +962,8 @@ function deleteShipData() {
         toast.style.display = "block";
         setTimeout(() => {
           toast.style.display = "none";
+          rawCrewListCache = null;
+          loadAllCrewList(true);
           document.getElementById("searchInput").value = "";
           search("");
           toast.innerHTML = "✅ Berhasil disimpan!";
@@ -1042,6 +1095,8 @@ function saveData() {
     .withSuccessHandler(() => { 
       btn.disabled = false; 
       closeModal(); 
+      rawCrewListCache = null;
+      loadAllCrewList(true);
 
       const toast = document.getElementById("toastMessage");
       toast.innerHTML = "✅ Berhasil disimpan!";
@@ -1072,6 +1127,8 @@ function deleteCrewDirect(sIdx, cIdx) {
     closeCustomConfirm();
     google.script.run
       .withSuccessHandler(() => {
+        rawCrewListCache = null;
+        loadAllCrewList(true);
         const toast = document.getElementById("toastMessage");
         toast.innerHTML = "🗑️ Berhasil dihapus!";
         toast.style.display = "block";
