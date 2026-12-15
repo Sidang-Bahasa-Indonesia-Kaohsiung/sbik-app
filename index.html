@@ -19,17 +19,33 @@
 --ai-color: #00e676;
 }
  
-html, body {
-height: 100%;
+html {
 width: 100%;
 margin: 0;
 padding: 0;
-overflow: hidden;
-touch-action: manipulation;
+background: #f0f2f5;
 }
 body {
+width: 100%;
+min-height: 100%;
+margin: 0;
+padding: 0;
 font-family: sans-serif;
 background: #f0f2f5;
+overflow-x: hidden;
+overflow-y: auto;
+-webkit-overflow-scrolling: touch;
+touch-action: manipulation;
+}
+#top-solid-strip {
+position: fixed;
+top: 0;
+left: 0;
+right: 0;
+height: calc(76px + env(safe-area-inset-top));
+background: #f0f2f5;
+z-index: 10900;
+pointer-events: none;
 }
 
  
@@ -60,14 +76,9 @@ header.editing {
 background: #000 !important;
 }
 #scroll-area {
-position: fixed;
-top: calc(76px + env(safe-area-inset-top));
-left: 0;
-right: 0;
-bottom: 0;
-overflow-y: auto;
--webkit-overflow-scrolling: touch;
-padding-top: 4px;
+width: 100%;
+box-sizing: border-box;
+padding-top: calc(80px + env(safe-area-inset-top));
 padding-bottom: 100px;
 }
 .nav-bar {
@@ -231,9 +242,14 @@ transition: opacity 0.4s;
    overflow: hidden;
    -webkit-overflow-scrolling: touch;
 }
-body.map-open {
-   overflow: hidden;
-   width: 100%;
+header.editing {
+background: #000 !important;
+}
+#scroll-area {
+width: 100%;
+box-sizing: border-box;
+padding-top: calc(80px + env(safe-area-inset-top));
+padding-bottom: 100px;
 }
 #report-fab {
   position: fixed;
@@ -324,6 +340,7 @@ body.map-open {
 </style>
 </head>
 <body>
+<div id="top-solid-strip"></div>
 <header id="header">
 <div onclick="changeFontSize(-0.5)" style="width:60px;height:50px;"></div>
 <div id="title-container" style="flex:1;text-align:center;" onclick="handleTripleTap()">
@@ -591,9 +608,7 @@ function silentSyncQuick() {
             areaData: (latestMapPayload && latestMapPayload.areaData) || [],
             penyiarList: (latestMapPayload && latestMapPayload.penyiarList) || []
           }));
-          const scrollArea = document.getElementById('scroll-area');
-          const pos = scrollArea ? scrollArea.scrollTop : null;
-          render(pos);
+          render(window.scrollY);
         }
       }
     })
@@ -607,8 +622,7 @@ function fetchFullDataSilent() {
     .withSuccessHandler(d => {
       if (d && Array.isArray(d.schedule) && d.schedule.length > 0) {
         isFullDataLoaded = true;
-        const scrollArea = document.getElementById('scroll-area');
-        const pos = scrollArea ? scrollArea.scrollTop : null;
+        const pos = window.scrollY;
 
         allData = d.schedule;
         localStorage.setItem(CACHE_KEY, JSON.stringify(d));
@@ -1006,11 +1020,8 @@ toggleReportFab(currentCat === 'all' && !document.body.classList.contains('map-o
 if(isEditMode) document.querySelectorAll('.dynamic-name').forEach(el => el.contentEditable = true);
 
 setTimeout(() => {
-   const area = document.getElementById('scroll-area');
-   if (!area) return;
-
    if (scrollPos !== null) {
-     area.scrollTo({top: scrollPos, behavior: 'auto'});
+     window.scrollTo({top: scrollPos, behavior: 'auto'});
    } else if (!isEditMode) {
      if (!hasInitialScrolled) {
        let t = document.querySelector('.today-card') || document.querySelector('.tomorrow-card');
@@ -1023,19 +1034,18 @@ setTimeout(() => {
          }
        }
        if(t) {
-         area.scrollTo({top: Math.max(0, t.offsetTop - 19), behavior: 'smooth'});
+         const topOffset = 90 + getSafeAreaTopPx();
+         window.scrollTo({top: Math.max(0, t.offsetTop - topOffset), behavior: 'smooth'});
          hasInitialScrolled = true;
        }
      }
    }
  }, 100);
-}
 
 function saveChanges() {
  if (document.activeElement) document.activeElement.blur();
 
- const scrollArea = document.getElementById('scroll-area');
- const currentScrollPos = scrollArea ? scrollArea.scrollTop : 0;
+ const currentScrollPos = window.scrollY || 0;
 
 const changes = [];
 document.querySelectorAll('.dynamic-name').forEach(el => {
@@ -1441,9 +1451,7 @@ function saveJoinList(newVal) {
     target.details[3] = pDet;
   }
 
-  const scrollArea = document.getElementById('scroll-area');
-  const pos = scrollArea ? scrollArea.scrollTop : null;
-  render(pos);
+  render(window.scrollY);
 
   localStorage.setItem(CACHE_KEY, JSON.stringify({
     schedule: allData,
