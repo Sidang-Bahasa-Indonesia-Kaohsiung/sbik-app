@@ -2120,10 +2120,25 @@ if (el.value !== val) {
 <script>
 const APP_PIN_UNLOCKED_KEY = 'sbik_pin_unlocked_v1';
 
+function setAppBehindLockHidden(hidden) {
+  const scrollArea = document.getElementById('scroll-area');
+  const navBar = document.querySelector('.nav-bar');
+  const header = document.getElementById('header');
+  const topStrip = document.getElementById('top-solid-strip');
+
+  if (scrollArea) scrollArea.style.visibility = hidden ? 'hidden' : 'visible';
+  if (navBar) navBar.style.visibility = hidden ? 'hidden' : 'visible';
+  if (header) header.style.visibility = hidden ? 'hidden' : 'visible';
+  if (topStrip) topStrip.style.visibility = hidden ? 'hidden' : 'visible';
+  document.body.style.overflow = hidden ? 'hidden' : '';
+}
+
 function checkInitialPinLock() {
   if (localStorage.getItem(APP_PIN_UNLOCKED_KEY) === 'true') {
+    setAppBehindLockHidden(false);
     return;
   }
+  setAppBehindLockHidden(true);
   const screen = document.getElementById('pin-lock-screen');
   if (screen) {
     screen.style.display = 'flex';
@@ -2158,6 +2173,7 @@ function submitAppPin() {
       localStorage.setItem(APP_PIN_UNLOCKED_KEY, 'true');
       const screen = document.getElementById('pin-lock-screen');
       if (screen) screen.style.display = 'none';
+     setAppBehindLockHidden(false);
     } else {
       if (errEl) errEl.innerText = 'Kode salah / 密碼錯誤';
       inp.value = '';
