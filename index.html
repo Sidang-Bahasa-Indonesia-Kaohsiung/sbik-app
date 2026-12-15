@@ -459,7 +459,8 @@ fetch(url, {
             getScheduleData(...a) { call('getScheduleData', a, false); },
             getPenyiarList(...a) { call('getPenyiarList', a, false); },
             batchUpdate(...a) { call('batchUpdate', a, true); },
-            submitServiceReport(...a) { call('submitServiceReport', a, true); }
+            submitServiceReport(...a) { call('submitServiceReport', a, true); },
+            verifyAppPin(...a) { call('verifyAppPin', a, false); }
           };
         }
         return makeRunner(null, null);
@@ -2081,6 +2082,106 @@ function normalizeNumericInput(el, allowDecimal = false) {
   }
 }
 </script>
+if (el.value !== val) {
+    el.value = val;
+  }
+}
+</script>
 
+<div id="pin-lock-screen" style="display:none; position:fixed; inset:0; background:#111827; z-index:50000; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;">
+  <div style="background:#ffffff; width:100%; max-width:320px; border-radius:18px; padding:24px 20px; box-shadow:0 16px 40px rgba(0,0,0,0.45); text-align:center; font-family:sans-serif;">
+    <div style="font-size:28px; margin-bottom:8px;">🔒</div>
+    <h3 style="margin:0 0 6px; font-size:18px; font-weight:800; color:#1a237e;">Kode Akses / 密碼</h3>
+    <p style="margin:0 0 16px; font-size:13px; color:#555;">Masukkan 4 digit angka<br>請輸入4位數密碼</p>
+
+    <input
+      type="tel"
+      id="pin-input"
+      maxlength="4"
+      inputmode="numeric"
+      placeholder="••••"
+      oninput="normalizeNumericInput(this, false); document.getElementById('pin-error-msg').innerText = '';"
+      style="width:100%; height:48px; font-size:24px; font-weight:800; letter-spacing:10px; text-align:center; border:2px solid #cbd5e1; border-radius:12px; box-sizing:border-box; margin-bottom:10px;"
+    >
+
+    <div id="pin-error-msg" style="min-height:20px; font-size:13px; font-weight:700; color:#d32f2f; margin-bottom:12px;"></div>
+
+    <button
+      type="button"
+      id="pin-submit-btn"
+      onclick="submitAppPin()"
+      style="width:100%; height:46px; background:#1a237e; color:#ffffff; border:none; border-radius:12px; font-size:16px; font-weight:800; cursor:pointer;"
+    >
+      MASUK / 確認
+    </button>
+  </div>
+</div>
+
+<script>
+const APP_PIN_UNLOCKED_KEY = 'sbik_pin_unlocked_v1';
+
+function checkInitialPinLock() {
+  if (localStorage.getItem(APP_PIN_UNLOCKED_KEY) === 'true') {
+    return;
+  }
+  const screen = document.getElementById('pin-lock-screen');
+  if (screen) {
+    screen.style.display = 'flex';
+    const inp = document.getElementById('pin-input');
+    if (inp) setTimeout(() => inp.focus(), 100);
+  }
+}
+
+function submitAppPin() {
+  const inp = document.getElementById('pin-input');
+  const errEl = document.getElementById('pin-error-msg');
+  const btn = document.getElementById('pin-submit-btn');
+  if (!inp) return;
+
+  const pinVal = inp.value.trim();
+  if (pinVal.length !== 4) {
+    if (errEl) errEl.innerText = 'Harap masukkan 4 digit / 請輸入4位數字';
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerText = 'Memeriksa... / 驗證中...';
+  }
+
+  const onVerified = (res) => {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerText = 'MASUK / 確認';
+    }
+    if (res && res.valid) {
+      localStorage.setItem(APP_PIN_UNLOCKED_KEY, 'true');
+      const screen = document.getElementById('pin-lock-screen');
+      if (screen) screen.style.display = 'none';
+    } else {
+      if (errEl) errEl.innerText = 'Kode salah / 密碼錯誤';
+      inp.value = '';
+      inp.focus();
+    }
+  };
+
+  if (canUseGas()) {
+    google.script.run
+      .withSuccessHandler(onVerified)
+      .withFailureHandler(() => {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = 'MASUK / 確認';
+        }
+        if (errEl) errEl.innerText = 'Gagal memeriksa / 驗證失敗，請再試一次';
+      })
+      .verifyAppPin(pinVal);
+  } else {
+    onVerified({ valid: false });
+  }
+}
+
+window.addEventListener('DOMContentLoaded', checkInitialPinLock);
+</script>
 </body>
 </html>
