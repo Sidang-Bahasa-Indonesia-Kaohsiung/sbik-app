@@ -75,25 +75,20 @@ text-transform: uppercase;
 header.editing {
 background: #000 !important;
 }
-#scroll-area {
-width: 100%;
-box-sizing: border-box;
-padding-top: calc(80px + env(safe-area-inset-top));
-padding-bottom: 100px;
-}
 .nav-bar {
 position: fixed;
-bottom: 0 !important;
+bottom: 0;
 left: 0;
 right: 0;
 height: 80px;
 background: #111;
 display: flex;
 z-index: 10000;
-padding-bottom: 0 !important;
+padding-bottom: 0;
 border-top: 1px solid #333;
+box-sizing: border-box;
 }
- @media (display-mode: standalone) {
+@media (display-mode: standalone) {
   .nav-bar {
     bottom: 12px !important;
   }
