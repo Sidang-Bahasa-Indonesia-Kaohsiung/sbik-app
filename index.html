@@ -1071,6 +1071,7 @@ grouped.forEach(g => {
 });
 div.innerHTML = allHtml;
 toggleReportFab(currentCat === 'all' && !document.body.classList.contains('map-open'));
+updateReportFabMood(false);
 
 if(isEditMode) document.querySelectorAll('.dynamic-name').forEach(el => el.contentEditable = true);
 
