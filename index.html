@@ -1789,6 +1789,39 @@ document.addEventListener('click', (e) => {
   }
 });
 
+let fabSproutStep = 0;
+
+const FAB_SPROUT_STEPS = [
+  { flipX: 1,  rot: '-5deg', growth: 0.96 },
+  { flipX: -1, rot: '5deg',  growth: 1.02 },
+  { flipX: 1,  rot: '4deg',  growth: 1.06 },
+  { flipX: -1, rot: '-6deg', growth: 1.00 },
+  { flipX: 1,  rot: '0deg',  growth: 1.04 }
+];
+
+function updateReportFabMood(advanceStep = false) {
+  const iconEl = document.getElementById('report-fab-icon');
+  if (!iconEl) return;
+
+  if (advanceStep) {
+    fabSproutStep = (fabSproutStep + 1) % FAB_SPROUT_STEPS.length;
+  }
+
+  const step = FAB_SPROUT_STEPS[fabSproutStep] || FAB_SPROUT_STEPS[0];
+  const hour = new Date().getHours();
+  const isMorning = hour >= 0 && hour < 11;
+
+  iconEl.textContent = isMorning ? '🌱' : '🌿';
+
+  const timeScale = isMorning ? 0.94 : 1.03;
+  const sy = (timeScale * step.growth).toFixed(3);
+  const sx = (step.flipX * Number(sy)).toFixed(3);
+
+  iconEl.style.transition = 'transform 0.25s ease';
+  iconEl.style.transformOrigin = 'center bottom';
+  iconEl.style.transform = `translateY(-1px) rotate(${step.rot}) scale(${sx}, ${sy})`;
+}
+ 
 function openReportModal(event) {
   const triggerEl = event && event.currentTarget ? event.currentTarget : null;
   if (!triggerEl || triggerEl.id !== 'report-fab') return;
