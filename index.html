@@ -558,10 +558,12 @@ window.onload = () => {
   const todayText = document.getElementById('today-text');
   if (todayText) todayText.innerText = "Hari ini: " + getTodayStr();
 
-  if (window.navigator && window.navigator.standalone === true) {
+ if (window.navigator && window.navigator.standalone === true) {
     const navBar = document.querySelector('.nav-bar');
     if (navBar) {
-      navBar.style.setProperty('bottom', '12px', 'important');
+      navBar.style.setProperty('bottom', '0', 'important');
+      navBar.style.setProperty('height', '92px', 'important');
+      navBar.style.setProperty('padding-bottom', '12px', 'important');
     }
   }
 
