@@ -210,33 +210,43 @@ outline: none;
 background-color: #ffebee !important;
 border-bottom: 2px solid #d32f2f !important;
 }
+
 #loading {
-position: fixed;
-top: 0;
-left: 0;
-width: 100%;
-height: 100%;
-background: #020617;
-display: flex;
-justify-content: center;
-align-items: center;
-z-index: 20000;
-transition: opacity 0.4s;
+  position: relative;
+  width: auto;
+  height: auto;
+  min-height: calc(100dvh - 205px);
+  margin: 4px 12px;
+  padding: 20px;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+
+  background: transparent;
+  box-shadow: none;
+  z-index: 1;
+  transition: opacity 0.4s;
 }
+
 .loading-text-gas {
-  color: #00e676;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  font-size: 35px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  line-height: 1;
-  text-shadow: 0 0 12px rgba(0, 230, 118, 0.35);
-  animation: pulse-gas 1.5s infinite ease-in-out;
+  color: #1a237e;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  line-height: 1.3;
 }
-@keyframes pulse-gas {
-  0%, 100% { opacity: 0.8; }
-  50% { opacity: 0.2; }
+
+.loading-subtitle {
+  color: #64748b;
+  font-size: 15px;
+  font-weight: 600;
 }
+
 #map-container {
    touch-action: none;
    overflow: hidden;
@@ -350,7 +360,21 @@ padding-bottom: 100px;
 <div onclick="changeFontSize(0.5)" style="width:60px;height:50px;"></div>
 </header>
 
-<div id="scroll-area"><div id="content"><style>@keyframes sbikSpin{to{transform:rotate(360deg);}}</style><div style="min-height:calc(100dvh - 205px); margin:4px 12px; border-radius:20px; background:linear-gradient(145deg, #1a237e 0%, #1e3a8a 45%, #0f766e 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px 20px; box-sizing:border-box; box-shadow:0 12px 28px rgba(26,35,126,0.25); position:relative; overflow:hidden;"><div style="position:absolute; width:220px; height:220px; border-radius:50%; background:radial-gradient(circle, rgba(0,230,118,0.22) 0%, transparent 70%); top:-40px; right:-40px; pointer-events:none;"></div><div style="position:absolute; width:180px; height:180px; border-radius:50%; background:radial-gradient(circle, rgba(56,189,248,0.22) 0%, transparent 70%); bottom:-30px; left:-30px; pointer-events:none;"></div><div style="width:44px; height:44px; border:3.5px solid rgba(255,255,255,0.22); border-top-color:#00e676; border-right-color:#38bdf8; border-radius:50%; animation:sbikSpin 0.9s linear infinite; margin-bottom:18px;"></div><div style="color:#ffffff; font-size:18px; font-weight:800; letter-spacing:0.6px; margin-bottom:6px; text-shadow:0 2px 8px rgba(0,0,0,0.2);">Memuat jadwal...</div><div style="color:rgba(255,255,255,0.75); font-size:12px; font-weight:600; letter-spacing:0.4px;">Sidang Indonesia Kaohsiung</div></div></div></div>
+ <div id="scroll-area">
+  <div id="content">
+
+    <div id="loading">
+      <div class="loading-text-gas">
+        Memuat jadwal...
+      </div>
+
+      <div class="loading-subtitle">
+        Sidang Indonesia Kaohsiung
+      </div>
+    </div>
+
+  </div>
+</div>
 
 <button type="button" id="report-fab" onclick="openReportModal(event)" aria-label="Laporan Dinas / 傳道工作報告">
   <span class="fab-leaf" aria-hidden="true">🌿</span>
@@ -402,10 +426,31 @@ if (typeof window.google === 'undefined') {
                   redirect: 'follow'
                 }
               : { method: 'GET', redirect: 'follow' };
-            fetch(url, options)
-              .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
-              .then(json => { if (!json.ok) throw new Error(json.error || 'GAS Error'); if (onSuccess) onSuccess(json.data); })
-              .catch(err => { console.error('GAS API Error:', err); if (onFailure) onFailure(err); });
+            const controller = new AbortController();
+
+const timeoutId = setTimeout(() => {
+  controller.abort();
+}, 15000);
+
+fetch(url, {
+  ...options,
+  signal: controller.signal
+})
+  .then(res => {
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  })
+  .then(json => {
+    if (!json.ok) throw new Error(json.error || 'GAS Error');
+    if (onSuccess) onSuccess(json.data);
+  })
+  .catch(err => {
+    console.error('GAS API Error:', err);
+    if (onFailure) onFailure(err);
+  })
+  .finally(() => {
+    clearTimeout(timeoutId);
+  });
           };
           return {
             withSuccessHandler(fn) { return makeRunner(fn, onFailure); },
