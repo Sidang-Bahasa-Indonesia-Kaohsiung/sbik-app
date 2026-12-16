@@ -681,7 +681,7 @@ function silentSyncQuick() {
             areaData: (latestMapPayload && latestMapPayload.areaData) || [],
             penyiarList: (latestMapPayload && latestMapPayload.penyiarList) || []
           }));
-          render(window.scrollY);
+          render(document.getElementById('scroll-area')?.scrollTop || 0);
         }
       }
     })
@@ -695,7 +695,7 @@ function fetchFullDataSilent() {
     .withSuccessHandler(d => {
       if (d && Array.isArray(d.schedule) && d.schedule.length > 0) {
         isFullDataLoaded = true;
-        const pos = window.scrollY;
+        const pos = document.getElementById('scroll-area')?.scrollTop || 0;
 
         allData = d.schedule;
         localStorage.setItem(CACHE_KEY, JSON.stringify(d));
@@ -749,6 +749,9 @@ window.addEventListener('message', (event) => {
 function manualRefresh(keepCurrentCategory = true) {
  if (!canUseGas()) return;
 
+ const scrollArea = document.getElementById('scroll-area');
+ if (scrollArea) scrollArea.scrollTop = 0;
+
  const titleText = document.getElementById('title-text');
  const oldTitle = titleText ? titleText.innerText : '';
  if (titleText) titleText.innerText = 'Refreshing...';
@@ -766,17 +769,17 @@ function manualRefresh(keepCurrentCategory = true) {
        }
 
        if (!keepCurrentCategory) currentCat = 'all';
-       render();
+       render(0);
        syncMapData(d);
      } else {
-       render();
+       render(0);
      }
    })
    .withFailureHandler(err => {
      console.warn("manual refresh failed", err);
      if (titleText) titleText.innerText = oldTitle;
      alert("Data terbaru gagal dimuat.");
-     render();
+     render(0);
    })
    .getScheduleData(true);
 }
@@ -838,16 +841,19 @@ function toggleReportFab(show) {
 }
 
 function filterData(cat, color, title, el) {
-hasInitialScrolled = false;
+hasInitialScrolled = true;
 const mapContainer = document.getElementById('map-container');
 if (mapContainer) mapContainer.classList.remove('open');
 const scrollArea = document.getElementById('scroll-area');
-if (scrollArea) scrollArea.style.display = 'block';
+if (scrollArea) {
+  scrollArea.style.display = 'block';
+  scrollArea.scrollTop = 0;
+}
 currentCat = cat;
 toggleReportFab(cat === 'all');
 document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('selected'));
 if(el) el.classList.add('selected');
-render();
+render(0);
 }
 
 function render(scrollPos = null) {
@@ -1088,30 +1094,23 @@ grouped.forEach(g => {
   allHtml += html + '</div>';
 });
 div.innerHTML = allHtml;
+if (scrollPos !== null) {
+  const scrollArea = document.getElementById('scroll-area');
+  if (scrollArea) scrollArea.scrollTop = scrollPos;
+}
 toggleReportFab(currentCat === 'all' && !document.body.classList.contains('map-open'));
 updateReportFabMood(false);
 
 if(isEditMode) document.querySelectorAll('.dynamic-name').forEach(el => el.contentEditable = true);
 
 setTimeout(() => {
+   const scrollArea = document.getElementById('scroll-area');
    if (scrollPos !== null) {
-     window.scrollTo({top: scrollPos, behavior: 'auto'});
+     if (scrollArea) scrollArea.scrollTop = scrollPos;
    } else if (!isEditMode) {
      if (!hasInitialScrolled) {
-       let t = document.querySelector('.today-card') || document.querySelector('.tomorrow-card');
-       if(!t) {
-         for (let c of document.querySelectorAll('.card')) {
-           if (!c.classList.contains('past-card')) {
-             t = c;
-             break;
-           }
-         }
-       }
-       if(t) {
-         const topOffset = 90 + getSafeAreaTopPx();
-         window.scrollTo({top: Math.max(0, t.offsetTop - topOffset), behavior: 'smooth'});
-         hasInitialScrolled = true;
-       }
+       if (scrollArea) scrollArea.scrollTop = 0;
+       hasInitialScrolled = true;
      }
    }
   }, 100);
@@ -1120,7 +1119,7 @@ setTimeout(() => {
 function saveChanges() {
  if (document.activeElement) document.activeElement.blur();
 
- const currentScrollPos = window.scrollY || 0;
+ const currentScrollPos = document.getElementById('scroll-area')?.scrollTop || 0;
 
 const changes = [];
 document.querySelectorAll('.dynamic-name').forEach(el => {
@@ -1526,7 +1525,7 @@ function saveJoinList(newVal) {
     target.details[3] = pDet;
   }
 
-  render(window.scrollY);
+  render(document.getElementById('scroll-area')?.scrollTop || 0);
 
   localStorage.setItem(CACHE_KEY, JSON.stringify({
     schedule: allData,
