@@ -75,7 +75,7 @@ text-transform: uppercase;
 header.editing {
 background: #000 !important;
 }
-.nav-bar {
+ .nav-bar {
 position: fixed;
 bottom: 0;
 left: 0;
@@ -84,7 +84,7 @@ height: calc(62px + env(safe-area-inset-bottom, 0px));
 background: #111;
 display: flex;
 align-items: flex-start;
-z-index: 10000;
+z-index: 12500;
 padding-top: 4px;
 padding-bottom: env(safe-area-inset-bottom, 0px);
 border-top: 1px solid #333;
@@ -336,12 +336,12 @@ overflow-y: auto;
   border-color: #cbd5e1 !important;
   color: #111111 !important;
 }
-#map-container {
+ #map-container {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(61px + env(safe-area-inset-bottom, 0px));
   padding-top: 0;
   box-sizing: border-box;
   background: #f0f2f5;
@@ -349,11 +349,6 @@ overflow-y: auto;
   visibility: hidden;
   pointer-events: none;
   opacity: 0;
-}
-@media (display-mode: standalone) {
-  #map-container {
-    bottom: 92px;
-  }
 }
 #map-container.open {
   z-index: 12000;
