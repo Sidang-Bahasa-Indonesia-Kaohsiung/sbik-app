@@ -1459,7 +1459,9 @@ window.addEventListener('message', (event) => {
     }
     if (map) {
       map.invalidateSize(false);
-      scheduleFP();
+      if (mLayer && mLayer.getLayers().length === 0) {
+        scheduleFP();
+      }
     }
     if (!userLocation) goL(true);
     if (allP.length === 0 && !isFetchingMapData) {
