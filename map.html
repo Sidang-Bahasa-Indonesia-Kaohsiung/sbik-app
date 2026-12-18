@@ -1137,7 +1137,7 @@ function opD(p) {
   } else {
     const safeAddr = String(p.alamat || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     document.getElementById('v-alm').innerHTML = safeAddr
-      .replace(/([0-9０-９]+(?:[-之][0-9０-９]+)*[巷弄號樓室棟Ff]?)/g, '<span style="white-space:nowrap;">$1</span>');
+      .replace(/([0-9０-９]+(?:[-之][0-9０-９]+)*[巷弄號樓室棟Ff]?)/g, '<span style="display:inline-block; white-space:nowrap;">$1</span>');
     document.getElementById('i-c').placeholder = "";
     document.getElementById('i-c').value = p.catatan || '';
     document.getElementById('i-tb').value = p.tglBertemu || '';
