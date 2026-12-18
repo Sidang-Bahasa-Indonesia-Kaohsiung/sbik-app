@@ -490,6 +490,7 @@ let currentCat = 'all';
 let nS = 15, lS = 12, dS = 18, tS = 13;
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const CACHE_KEY = 'meeting_schedule_data_v2';
+const MAP_FRAME_URL = './map.html?t=' + Date.now();
 const PENYIAR_CACHE_KEY = 'cached_penyiar_list_v2';
 let isEditMode = false;
 let latestMapPayload = null;
@@ -783,7 +784,7 @@ function preloadMapFrame() {
   if (!mapFrame) return;
   const curSrc = mapFrame.getAttribute('src');
   if (!curSrc || curSrc === 'about:blank') {
-    mapFrame.setAttribute('src', './map.html?v=5');
+    mapFrame.setAttribute('src', MAP_FRAME_URL);
   }
 }
 
@@ -1170,8 +1171,9 @@ function openMap() {
 
   const mapFrame = document.getElementById('map-frame');
   if (mapFrame) {
-    if (mapFrame.getAttribute('src') !== './map.html?v=5') {
-      mapFrame.setAttribute('src', './map.html?v=5');
+    const curSrc = mapFrame.getAttribute('src');
+    if (!curSrc || curSrc === 'about:blank') {
+      mapFrame.setAttribute('src', MAP_FRAME_URL);
     }
 
     requestAnimationFrame(() => {
@@ -1231,7 +1233,7 @@ function handleBottomIconTap(cat, el) {
       fetchFullDataSilent();
       const mapFrame = document.getElementById('map-frame');
       if (mapFrame) {
-        mapFrame.src = mapFrame.src;
+        mapFrame.setAttribute('src', './map.html?t=' + Date.now());
       }
     } else {
       manualRefresh(true);
