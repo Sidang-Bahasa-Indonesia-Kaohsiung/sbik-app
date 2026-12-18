@@ -30,7 +30,7 @@
   background-color: #ffebee !important;
   border: 2px solid #ff5252 !important;
 }
-
+.error-input { border: 2px solid #EA4335 !important; background-color: #fff8f8 !important; animation: strong-shake 0.4s ease-in-out; }
 @keyframes strong-shake {
   0%, 100% { transform: translateX(0); }
   12% { transform: translateX(-11px) rotate(-0.8deg); }
@@ -970,7 +970,10 @@ function setupListeners() {
   };
 
   document.querySelectorAll('input, select, textarea').forEach(el => {
-    el.addEventListener('change', function() { clrE(this); });
+    el.addEventListener('change', function() {
+      clrE(this);
+      if (this.tagName === 'SELECT') syncSelectPlaceholderColors();
+    });
     el.addEventListener('input', function() { clrE(this); });
   });
 
@@ -1042,7 +1045,7 @@ function initDatePickers() {
 
   ["i-tb", "i-tk", "new-tgl-bertemu", "new-tgl-kunjungan"].forEach(id => {
     const el = document.getElementById(id);
-    if (el) flatpickr(el, config);
+    if (el && typeof flatpickr === 'function') flatpickr(el, config);
   });
 }
 
@@ -1070,6 +1073,10 @@ function opD(p) {
   if(dateEl) dateEl.innerText = todayStr;
 
   const modal = document.getElementById('detP');
+  ['i-h', 'i-j', 'i-tk', 'i-c', 'det-penyiar-trigger'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('error-bg', 'pink-highlight', 'shake-only');
+  });
   origTB = p.tglBertemu || "";
   origTK = p.tglKunjungan || "";
 
@@ -1100,7 +1107,11 @@ function opD(p) {
     penyiarGroup.querySelector('label').innerText = "Penyiar";
   }
 
-  if (p.isUniversity) {
+ if (p.isUniversity) {
+    document.getElementById('i-h').value = '';
+    document.getElementById('i-tb').value = '';
+    document.getElementById('i-a').value = '';
+    document.getElementById('i-j').value = '';
     document.getElementById('v-alm').innerText = "🏫 " + p.alamat;
     const lastDateInfo = p.tglKunjungan ? `[Kunjungan Terakhir: ${p.tglKunjungan}]` : "[Belum ada kunjungan]";
     const historyHeader = p.catatan ? "\n--------------------\n" + p.catatan : "";
@@ -1131,7 +1142,7 @@ function opD(p) {
     document.getElementById('i-tk').value = p.tglKunjungan || '';
     document.getElementById('i-h').value = '';
     document.getElementById('i-h').classList.add('error-bg');
-    document.getElementById('i-a').value = p.agama || '';
+    document.getElementById('i-a').value = (p.agama === 'Lain-lain') ? 'Lain' : (p.agama || '');
     document.getElementById('i-j').value = p.jenis || 'Rumah';
     document.getElementById('i-p').value = p.penyiar || '';
     selectDetPenyiar(p.penyiar || '');
@@ -1205,14 +1216,14 @@ function sv(){
   let pay = {
     isUniversity: cur.isUniversity,
     rowIndex: cur.rowIndex,
-    tglBertemu: document.getElementById('i-tb').value,
+    tglBertemu: cur.isUniversity ? '' : document.getElementById('i-tb').value,
     tglKunjungan: tk.value,
-    hasil: h.value,
-    jenis: j.value,
-    agama: document.getElementById('i-a').value,
+    hasil: cur.isUniversity ? '' : h.value,
+    jenis: cur.isUniversity ? '' : j.value,
+    agama: cur.isUniversity ? '' : document.getElementById('i-a').value,
     penyiar: p.value,
     catatan: c.value,
-    reject365: (h.value === 'Penolakan') || Boolean(cur.reject365)
+    reject365: cur.isUniversity ? false : ((h.value === 'Penolakan') || Boolean(cur.reject365))
   };
 
   try {
@@ -1223,7 +1234,7 @@ function sv(){
       );
 
       if (idx > -1) {
-        if (pay.hasil === 'Pindah') {
+        if (!pay.isUniversity && pay.hasil === 'Pindah') {
           allP.splice(idx, 1);
         } else {
           Object.assign(allP[idx], pay);
@@ -1525,7 +1536,7 @@ function renderReporterList() {
     return;
   }
   box.innerHTML = list.map(p =>
-    `<div onclick="selectReporter('${String(p).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" style="padding:10px 12px; border-bottom:1px solid #f2f2f2; font-size:15px; cursor:pointer;">${String(p).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`
+    `<div onclick="selectReporter('${String(p).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;')}')" style="padding:10px 12px; border-bottom:1px solid #f2f2f2; font-size:15px; cursor:pointer;">${String(p).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`
   ).join('');
 }
 
@@ -1597,7 +1608,7 @@ function renderNewPenyiarList() {
   const list = (window._allPenyiarList || []).filter(p => !q || String(p).toLowerCase().includes(q));
   const clearItem = `<div onclick="selectNewPenyiar('')" style="padding:10px 12px; border-bottom:1px solid #f2f2f2; font-size:15px; color:#1a73e8; cursor:pointer;">-- Pilih --</div>`;
   const itemsHtml = list.map(p =>
-    `<div onclick="selectNewPenyiar('${String(p).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" style="padding:10px 12px; border-bottom:1px solid #f2f2f2; font-size:15px; cursor:pointer;">${String(p).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`
+    `<div onclick="selectNewPenyiar('${String(p).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;')}')" style="padding:10px 12px; border-bottom:1px solid #f2f2f2; font-size:15px; cursor:pointer;">${String(p).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`
   ).join('');
   box.scrollTop = 0;
   box.innerHTML = clearItem + (itemsHtml || '<div style="padding:10px; color:#999; font-size:14px; text-align:center;">Tidak ada hasil</div>');
@@ -1660,7 +1671,7 @@ function renderDetPenyiarList() {
   const list = (window._allPenyiarList || []).filter(p => !q || String(p).toLowerCase().includes(q));
   const clearItem = `<div onclick="selectDetPenyiar('')" style="padding:10px 12px; border-bottom:1px solid #f2f2f2; font-size:15px; color:#1a73e8; cursor:pointer;">-- Pilih --</div>`;
   const itemsHtml = list.map(p =>
-    `<div onclick="selectDetPenyiar('${String(p).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" style="padding:10px 12px; border-bottom:1px solid #f2f2f2; font-size:15px; cursor:pointer;">${String(p).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`
+    `<div onclick="selectDetPenyiar('${String(p).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;')}')" style="padding:10px 12px; border-bottom:1px solid #f2f2f2; font-size:15px; cursor:pointer;">${String(p).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`
   ).join('');
   box.scrollTop = 0;
   box.innerHTML = clearItem + (itemsHtml || '<div style="padding:10px; color:#999; font-size:14px; text-align:center;">Tidak ada hasil</div>');
@@ -1698,6 +1709,10 @@ function selectDetPenyiar(name) {
   if (lbl) {
     lbl.textContent = name || '-- Pilih --';
     lbl.style.color = name ? '#000' : '#1a73e8';
+  }
+  const trig = document.getElementById('det-penyiar-trigger');
+  if (trig && name) {
+    trig.classList.remove('error-bg', 'pink-highlight', 'shake-only');
   }
   if (dd) dd.style.display = 'none';
 }
@@ -1876,7 +1891,29 @@ function fP() {
 }
 
 function selA(i,n,la,lo){ isFirstDataLoad = false; selD=i; document.getElementById('curD').innerText=n; if(la) map.flyTo([la,lo],16); fP(); cls(); }
-function doSearch() { let val = document.getElementById('s-input').value.trim().toLowerCase(), resDiv = document.getElementById('s-res'); resDiv.innerHTML = ''; if(!val) return; let matches = allP.filter(p => p.alamat.toLowerCase().includes(val)); matches.sort((a, b) => a.alamat.localeCompare(b.alamat)); matches.slice(0, 20).forEach(p => { let d = document.createElement('div'); d.className = 'search-item'; d.innerText = p.alamat; d.onclick = () => { selA(p.district, p.district, p.lat, p.lon); opD(p); document.getElementById('searchP').style.display = 'none'; }; resDiv.appendChild(d); }); }
+function doSearch() {
+  let val = document.getElementById('s-input').value.trim().toLowerCase();
+  let resDiv = document.getElementById('s-res');
+  resDiv.innerHTML = '';
+  if (!val) return;
+
+  let matches = allP.filter(p => String(p.alamat || '').toLowerCase().includes(val));
+  matches.sort((a, b) => String(a.alamat || '').localeCompare(String(b.alamat || '')));
+
+  matches.slice(0, 20).forEach(p => {
+    let d = document.createElement('div');
+    d.className = 'search-item';
+    d.innerText = p.alamat || '';
+    d.onclick = () => {
+      const distKey = (!p.isUniversity && p.district) ? p.district : 'all';
+      const distLabel = distKey === 'all' ? 'Semua Wilayah' : distKey;
+      selA(distKey, distLabel, p.lat, p.lon);
+      opD(p);
+      document.getElementById('searchP').style.display = 'none';
+    };
+    resDiv.appendChild(d);
+  });
+}
 
 function tglSearch() {
   let p = document.getElementById('searchP');
@@ -2073,6 +2110,7 @@ function checkDuplicateRealtime() {
 
   const isDuplicate = allP.some(p => {
     let existingAddress = (p.alamat || '').replace(/\s+/g, '');
+    if (!existingAddress) return false;
     existingAddress = existingAddress.replace(/区/g, '區').replace(/万/g, '萬').replace(/台/g, '臺');
 
     return existingAddress === fullNewAddress ||
@@ -3362,7 +3400,7 @@ function runAutoGrouping() {
         <option value="">-- Pilih --</option>
         <option value="M">M</option>
         <option value="K">K</option>
-        <option value="Lain-lain">Lain-lain</option>
+        <option value="Lain">Lain-lain</option>
       </select>
     </div>
     <div class="form-group">
