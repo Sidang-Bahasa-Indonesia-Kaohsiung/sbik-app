@@ -6,7 +6,6 @@
  <meta name="apple-mobile-web-app-capable" content="yes">
  <meta name="apple-mobile-web-app-status-bar-style" content="default">
  <meta name="apple-mobile-web-app-title" content="SBIK">
- <link rel="icon" href="https://lh3.googleusercontent.com/u/0/d/1mjs495gJao4yt8qoxNrTC7S9JeNowJ35">
  <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/u/0/d/1mjs495gJao4yt8qoxNrTC7S9JeNowJ35">
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
@@ -386,7 +385,7 @@ overflow-y: auto;
 </div>
 
 <button type="button" id="report-fab" onclick="openReportModal(event)" aria-label="Laporan Dinas / 傳道工作報告">
-  <span class="fab-leaf" aria-hidden="true">🌿</span>
+  <span id="report-fab-icon" class="fab-leaf" aria-hidden="true">🌿</span>
 </button>
 
 <nav class="nav-bar">
@@ -1118,8 +1117,8 @@ function saveChanges() {
 
 const changes = [];
 document.querySelectorAll('.dynamic-name').forEach(el => {
-  let newVal = el.innerText.trim();
-  const oldVal = el.getAttribute('data-original');
+  let newVal = el.innerText.replace(/\r\n/g, '\n').trim();
+  const oldVal = (el.getAttribute('data-original') || '').replace(/\r\n/g, '\n').trim();
   if(newVal !== oldVal) {
     const sName = el.getAttribute('data-sheet');
     const rIdx = parseInt(el.getAttribute('data-row'));
@@ -1517,7 +1516,6 @@ function saveJoinList(newVal) {
     } else {
       pDet.value = newVal;
     }
-    target.details[3] = pDet;
   }
 
   render(document.getElementById('scroll-area')?.scrollTop || 0);
@@ -1763,6 +1761,10 @@ function renderReportNameCandidates() {
   const candBox = document.getElementById('rep-name-candidates');
   if (!searchEl || !candBox) return;
 
+  if (sel && searchEl.value.trim() !== sel.value) {
+    sel.value = '';
+  }
+
   updateFieldPromptStyle(searchEl);
   updateReportNameClearBtn();
 
@@ -1846,6 +1848,9 @@ function openReportModal(event) {
   } else {
     try { list = JSON.parse(localStorage.getItem(PENYIAR_CACHE_KEY) || '[]'); } catch(e) {}
   }
+  if (list.length === 0 && latestMapPayload && Array.isArray(latestMapPayload.penyiarList)) {
+    list = latestMapPayload.penyiarList;
+  }
 
   if (list.length > 0) {
     const filtered = list.filter(n => !/^[●⚫⬤]/.test(String(n).trim()));
@@ -1872,9 +1877,11 @@ function openReportModal(event) {
   syncReportNameSearchFromSelect();
   if (savedProfile.status) document.getElementById('rep-status').value = savedProfile.status;
 
+  const participatedCb = document.getElementById('rep-participated');
   const studiesInput = document.getElementById('rep-studies');
   const hoursInput = document.getElementById('rep-hours');
   const notesInput = document.getElementById('rep-notes');
+  if (participatedCb) participatedCb.checked = true;
   if (studiesInput) studiesInput.value = '';
   if (hoursInput) hoursInput.value = '';
   if (notesInput) notesInput.value = '';
@@ -2046,7 +2053,7 @@ function submitReportForm() {
   if (!month) missingEls.push(monthEl);
   if (!status) missingEls.push(statusEl);
   if (studies === "") missingEls.push(studiesEl);
-  if (!isPublisher && !hours) missingEls.push(hoursEl);
+  if (!isPublisher && (!hours || hours === '.' || isNaN(Number(hours)))) missingEls.push(hoursEl);
 
   if (missingEls.length > 0) {
     missingEls.forEach((el, idx) => {
@@ -2140,6 +2147,7 @@ function normalizeNumericInput(el, allowDecimal = false) {
       inputmode="numeric"
       placeholder="••••"
       oninput="normalizeNumericInput(this, false); document.getElementById('pin-error-msg').innerText = '';"
+      onkeydown="if(event.key==='Enter') submitAppPin();"
       style="width:100%; height:48px; font-size:24px; font-weight:800; letter-spacing:10px; text-align:center; border:2px solid #cbd5e1; border-radius:12px; box-sizing:border-box; margin-bottom:10px;"
     >
 
