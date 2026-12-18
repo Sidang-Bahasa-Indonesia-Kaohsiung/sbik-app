@@ -1136,8 +1136,11 @@ function opD(p) {
     });
   } else {
     const safeAddr = String(p.alamat || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    document.getElementById('v-alm').innerHTML = safeAddr
-      .replace(/([0-9０-９]+(?:[-之][0-9０-９]+)*[巷弄號樓室棟Ff]?)/g, '<span style="display:inline-block; white-space:nowrap;">$1</span>');
+    const wrapUnit = (s) => s.replace(/([0-9０-９]+(?:[-之][0-9０-９]+)*[巷弄號樓室棟Ff]?)/g, '<span style="white-space:nowrap;">$1</span>');
+    const m = safeAddr.match(/^([^0-9０-９]+?)([0-9０-９].*)$/);
+    document.getElementById('v-alm').innerHTML = m
+      ? `${m[1]}<span style="display:inline-block;">${wrapUnit(m[2])}</span>`
+      : wrapUnit(safeAddr);
     document.getElementById('i-c').placeholder = "";
     document.getElementById('i-c').value = p.catatan || '';
     document.getElementById('i-tb').value = p.tglBertemu || '';
