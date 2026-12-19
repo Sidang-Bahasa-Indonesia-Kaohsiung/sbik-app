@@ -489,9 +489,12 @@ textarea::placeholder {
   border-radius: 12px;
 }
 
-/* 検索結果エリア（空のときの余分な隙間を消す） */
+/* 検索結果エリア（空のときは0、中身があるときだけ隙間を作る） */
 #result {
   margin-top: 0 !important;
+}
+#result:not(:empty) {
+  margin-top: 14px !important;
 }
 
 .fab-btn {
