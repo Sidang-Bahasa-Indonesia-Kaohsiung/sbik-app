@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Peta Eastern Taiwan</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%230f766e%27%2F%3E%3Ctext%20x%3D%2732%27%20y%3D%2745%27%20font-family%3D%27sans-serif%27%20font-size%3D%2738%27%20font-weight%3D%27700%27%20fill%3D%27%23ffffff%27%20text-anchor%3D%27middle%27%3E%E6%9D%B1%3C%2Ftext%3E%3C%2Fsvg%3E">
+  <title>Peta SBIK</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Crect width='64' height='64' rx='16'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='64' height='64' fill='%23e0f2fe'/%3E%3Cpath d='M0 44 L64 24 V64 H0 Z' fill='%23bbf7d0'/%3E%3Cpath d='M-4 18 L68 50' stroke='%23ffffff' stroke-width='6'/%3E%3Cpath d='M16 64 L44 0' stroke='%23ffffff' stroke-width='5'/%3E%3C/g%3E%3Cpath d='M32 10 C22.6 10 15 17.6 15 27 C15 39.5 32 54 32 54 C32 54 49 39.5 49 27 C49 17.6 41.4 10 32 10 Z' fill='%23ea4335' stroke='%23ffffff' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='27' r='6.5' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
@@ -94,7 +94,7 @@ html, body {
   user-select: none;
 }
 
-.info-btn, .plus-form-btn {
+.info-btn, .plus-form-btn, .ship-btn {
   width: 44px;
   height: 44px;
   background: #fff;
@@ -104,12 +104,11 @@ html, body {
   justify-content: center;
   box-shadow: 0 4px 15px rgba(0,0,0,.15);
   cursor: pointer;
-  border: 3px solid #0f766e;
-  box-sizing: border-box;
+  border: none;
   transition: background 0.2s;
   padding: 0;
 }
-.info-btn:active, .plus-form-btn:active { background: #f0f0f0; }
+.info-btn:active, .plus-form-btn:active, .ship-btn:active { background: #f0f0f0; }
 
 .filter-container {
   flex: 1;
@@ -117,7 +116,7 @@ html, body {
   max-width: 280px;
   position: relative;
 }
-.custom-select { background:#0f766e; color:#fff; border:2px solid rgba(255,255,255,.92); border-radius:20px; padding:10px 14px; text-align:center; font-weight:700; box-shadow:0 4px 15px rgba(0,0,0,.15); cursor:pointer; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 40px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.custom-select { background:#fff; border-radius:20px; padding:10px 14px; text-align:center; font-weight:700; box-shadow:0 4px 15px rgba(0,0,0,.15); cursor:pointer; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 40px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 
 .right-action-group {
   display: flex;
@@ -127,7 +126,7 @@ html, body {
   flex-shrink: 0;
   align-items: center;
 }
-.search-btn, .draw-toggle-btn { width: 44px; height: 44px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,.15); cursor: pointer; border: 3px solid #0f766e; box-sizing: border-box; margin: 0; padding: 0; transition: background 0.2s; }
+.search-btn, .draw-toggle-btn { width: 44px; height: 44px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,.15); cursor: pointer; border: none; margin: 0; transition: background 0.2s; }
 .draw-toggle-btn.active-mode { background: #4285F4; }
 .draw-toggle-btn.active-mode svg { stroke: #fff; }
 
@@ -143,9 +142,6 @@ html, body {
 .search-item { padding: 14px 15px; border-bottom: 1px solid #eee; font-size: 14px; cursor: pointer; line-height: 1.4; text-align: left; }
 .options-list { position:absolute; top:50px; left:0; width:100%; background:#fff; border-radius:15px; display:none; max-height:70vh; overflow-y:auto; box-shadow:0 8px 25px rgba(0,0,0,.3); z-index:10000; }
 .option-item { padding:18px; border-bottom:1px solid #eee; text-align:center; font-size:18px; cursor:pointer; font-weight:700; font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif; }
-.option-heading { padding:14px 18px 10px; border-bottom:1px solid #e5e7eb; text-align:center; font-size:19px; cursor:default; font-weight:900; letter-spacing:.08em; user-select:none; font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif; }
-.option-heading--hualien { color:#0f766e; background:#e6f4f1; border-top:3px solid #0f766e; }
-.option-heading--taitung { color:#c2410c; background:#fff1e6; border-top:3px solid #ea580c; }
 #overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; z-index:9000; }
 .modal {
   position: fixed;
@@ -425,18 +421,6 @@ html, body {
   background-color: #2563eb !important;
   color: #ffffff !important;
 }
-.ag-district-heading {
-  padding: 10px 12px 7px;
-  border-bottom: 1px solid #e5e7eb;
-  font-size: 15px;
-  font-weight: 900;
-  letter-spacing: .06em;
-  cursor: default;
-  user-select: none;
-}
-.ag-district-heading--hualien { color:#0f766e; background:#e6f4f1; border-top:3px solid #0f766e; }
-.ag-district-heading--taitung { color:#c2410c; background:#fff1e6; border-top:3px solid #ea580c; }
-
 </style>
 </head>
 <body>
@@ -459,6 +443,9 @@ html, body {
       </svg>
     </button>
 
+    <button class="ship-btn" onclick="window.open('./pelabuhan.html?t=' + Date.now(), '_blank')">
+      <span class="material-symbols-outlined" style="font-size: 24px; color: #666; font-variation-settings: 'wght' 600;">directions_boat</span>
+    </button>
   </div>
 
   <div class="filter-container">
@@ -628,7 +615,6 @@ html, body {
 <div id="overlay" onclick="cls()"></div>
 <div id="detP" class="modal">
 <div id="v-alm"></div>
-<div id="v-sidang" style="display:none; background:#eef4ff; padding:10px 12px; border-radius:8px; margin-bottom:10px; font-size:15px; color:#1a3a6b; border:1px solid #d3e0f5; font-weight:700; word-break:break-word;"></div>
 <button id="gm-l" class="gmap-btn">Google Maps</button>
  <div class="form-group">
   <label>💬 Catatan</label>
@@ -671,10 +657,6 @@ html, body {
   <div id="det-penyiar-dropdown" style="display:none; border:1px solid #ccc; border-radius:8px; background:#fff; margin-top:4px; box-shadow:0 6px 18px rgba(0,0,0,0.15); overflow:hidden;">
     <input type="text" id="det-penyiar-search" placeholder="Cari penyiar..." oninput="renderDetPenyiarList()" style="height:38px !important; min-height:38px !important; max-height:38px !important; padding:6px 10px !important; border:none !important; border-bottom:1px solid #eee !important; border-radius:0 !important; font-size:16px;">
     <div id="det-penyiar-list-items" style="max-height:170px; overflow-y:auto; -webkit-overflow-scrolling:touch;"></div>
-    <div style="display:flex; flex-direction:column; gap:6px; padding:8px; border-top:1px solid #eee; background:#f8fbff;">
-      <input type="text" id="det-penyiar-new-name" maxlength="80" placeholder="＋ Nama baru / 新しい名前" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();addPenyiarFromInput('det');}" style="width:100%; box-sizing:border-box; height:40px !important; min-height:40px !important; max-height:40px !important; padding:6px 10px !important; border:1px solid #bcd3f5 !important; border-radius:8px !important; font-size:16px; background:#fff;">
-      <button type="button" id="det-penyiar-add-btn" onclick="addPenyiarFromInput('det')" style="width:100%; height:40px; padding:0 12px; border:none; border-radius:8px; background:#1a73e8; color:#fff; font-size:15px; font-weight:700; cursor:pointer;">＋ Tambah</button>
-    </div>
   </div>
 </div>
 <button id="b-sv" class="save-btn" onclick="sv()">SIMPAN DATA</button>
@@ -682,18 +664,8 @@ html, body {
 </div>
 
 <script>
-// ============================================================
-// ★ 新しい地域用 GAS のセットアップ手順 ★
-// 1. https://script.google.com で新規プロジェクトを作る
-// 2. peta-new-region-gas.js の中身を全部コピーして Code.gs に貼る
-// 3. 右上「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」
-//    - 次のユーザーとして実行: 自分
-//    - アクセスできるユーザー: 全員
-// 4. 発行されたウェブアプリURL（.../exec で終わる）を
-//    下の GAS_API_URL の "" の中に貼る
-// ※ コードを直したら「デプロイを管理」→ 編集 → バージョン「新バージョン」で再デプロイ
-// ============================================================
-const GAS_API_URL = "https://script.google.com/macros/s/AKfycbz2mbA-Lhg_L6SZwXvr5x3EuMU3SJm55sQYKR3z3wvxBV5KJuDouolT5Xh5EtzUpq3vyg/exec"; // ← ここに新しいGASのウェブアプリURLを貼る
+// ★ ステップ1で作った新しいGASのURLをここに貼ってください ★
+const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzRFQW7Aaq-iiSyUs2TvofE4CDaaaQ0zHMgAVnb9f4TpL3Za3sczZZfY8c8RwEC-qHa/exec";
 
 if (typeof window.google === 'undefined') {
   window.google = {
@@ -701,12 +673,6 @@ if (typeof window.google === 'undefined') {
       run: (() => {
         function makeRunner(onSuccess, onFailure) {
           const call = (action, args, isPost) => {
-            if (!GAS_API_URL) {
-              const err = new Error('GAS_API_URL が未設定です。HTML冒頭の手順で新しいGASのURLを貼ってください。');
-              console.warn(err.message);
-              if (onFailure) onFailure(err);
-              return;
-            }
             const url = isPost
               ? GAS_API_URL
               : `${GAS_API_URL}?action=${encodeURIComponent(action)}&args=${encodeURIComponent(JSON.stringify(args))}`;
@@ -729,10 +695,7 @@ if (typeof window.google === 'undefined') {
             getInitialData(...a) { call('getInitialData', a, false); },
             getData(...a) { call('getData', a, false); },
             updateSpreadsheet(...a) { call('updateSpreadsheet', a, true); },
-            saveNewAddress(...a) { call('saveNewAddress', a, true); },
-            addPenyiar(...a) { call('addPenyiar', a, true); },
-            // 報告者（Pelapor）と Penyiar は同一人物リストを共用する
-            addPelapor(...a) { call('addPelapor', a, true); }
+            saveNewAddress(...a) { call('saveNewAddress', a, true); }
           };
         }
         return makeRunner(null, null);
@@ -762,7 +725,7 @@ function init() {
     const curD = document.getElementById('curD');
     if(curD) curD.innerText = msgs[Math.floor(Math.random() * msgs.length)];
 
-    map = L.map('map', {zoomControl: false, preferCanvas: true, tap: false, doubleClickZoom: false, maxZoom: 22}).setView([23.8, 120.9], 8);
+    map = L.map('map', {zoomControl: false, preferCanvas: true, tap: false, doubleClickZoom: false, maxZoom: 22}).setView([22.65, 120.35], 11);
     setupDoubleTapGmap();
     L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}', {
       attribution: '© <a href="https://maps.nlsc.gov.tw/">内政部地政司</a>',
@@ -797,7 +760,7 @@ function init() {
     if (allP.length === 0) {
       startInitialFetch();
     } else {
-      fetchData(23.8, 120.9);
+      fetchData(22.65, 120.35);
     }
     if (window.parent === window) {
       goL(true);
@@ -1102,19 +1065,6 @@ function openTab(evt, langId) {
 function opD(p) {
   cur = p;
 
-  // 会衆名（Sidang）をピン詳細に表示。無いピン（旧データ）では隠す
-  const sidangEl = document.getElementById('v-sidang');
-  if (sidangEl) {
-    const sidangName = String(p.sidang || p.congregation || '').trim();
-    if (sidangName) {
-      sidangEl.textContent = '🏠 Sidang（会衆名）: ' + sidangName;
-      sidangEl.style.display = 'block';
-    } else {
-      sidangEl.textContent = '';
-      sidangEl.style.display = 'none';
-    }
-  }
-
   const now = new Date();
   const todayStr = now.getFullYear() + '/' +
                    String(now.getMonth() + 1).padStart(2, '0') + '/' +
@@ -1321,8 +1271,8 @@ function sv(){
     b.style.background = "#34A853";
     alert("Gagal menyimpan data. Silakan coba lagi.");
     console.error("updateSpreadsheet error:", err);
-    const lat = (typeof userLocation !== 'undefined' && userLocation) ? userLocation.lat : 23.8;
-    const lon = (typeof userLocation !== 'undefined' && userLocation) ? userLocation.lon : 120.9;
+    const lat = (typeof userLocation !== 'undefined' && userLocation) ? userLocation.lat : 22.65;
+    const lon = (typeof userLocation !== 'undefined' && userLocation) ? userLocation.lon : 120.35;
     if (typeof fetchData === 'function') fetchData(lat, lon, false);
     cls();
   })
@@ -1371,9 +1321,6 @@ function setNearestDistrict(la, lo) {
 
   allP.forEach(p => {
     if (p.isUniversity) return;
-    // Mes / Toko（建物の種類）と花蓮縣・台東縣（見出し）は地区として自動選択しない
-    const distName = String(p.district || '').trim();
-    if (!distName || distName.toLowerCase() === 'mes' || distName.toLowerCase() === 'toko' || distName === '花蓮縣' || distName === '台東縣') return;
     const d = Math.pow(p.lat - la, 2) + Math.pow(p.lon - lo, 2);
     if (d < nearestDist) {
       nearestDist = d;
@@ -1393,42 +1340,16 @@ function setNearestDistrict(la, lo) {
   }
 }
 
-// v2: v1時代の古いピン（高雄など）が残らないようキーを上げた。
-// 起動時に旧バージョンのキーはすべて削除する。
-const MAP_CACHE_KEY = 'peta_new_region_cache_v2';
-const MAP_CACHE_KEY_PREFIX = 'peta_new_region_cache';
-
-function clearOldMapCacheKeys() {
-  try {
-    const keys = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.indexOf(MAP_CACHE_KEY_PREFIX) === 0 && k !== MAP_CACHE_KEY) keys.push(k);
-    }
-    keys.forEach(k => localStorage.removeItem(k));
-  } catch (e) {}
-}
-
-window._locallyAddedPenyiarNames = window._locallyAddedPenyiarNames || [];
+const MAP_CACHE_KEY = 'sbik_map_cache_v1';
 
 function saveMapCache(areaData, penyiarList) {
   setTimeout(() => {
     try {
-      clearOldMapCacheKeys();
       const prev = JSON.parse(localStorage.getItem(MAP_CACHE_KEY) || '{}');
-      const sharedNameList = Array.isArray(penyiarList)
-        ? penyiarList
-        : (prev.penyiarList || prev.pelaporList || window._allPenyiarList || []);
       localStorage.setItem(MAP_CACHE_KEY, JSON.stringify({
         allPins: allP || [],
-        // 空配列もサーバーの正として保存し、古いリストを復活させない
-        areaData: Array.isArray(areaData) ? areaData : (prev.areaData || window._cachedAreaData || []),
-        // 報告者（Pelapor）と Penyiar は同一人物リストを共用する
-        penyiarList: sharedNameList,
-        pelaporList: sharedNameList,
-        _ver: _lastAppliedVer || null,
-        pinCount: (allP || []).length,
-        savedAt: Date.now()
+        areaData: Array.isArray(areaData) && areaData.length > 0 ? areaData : (prev.areaData || window._cachedAreaData || []),
+        penyiarList: Array.isArray(penyiarList) && penyiarList.length > 0 ? penyiarList : (prev.penyiarList || window._allPenyiarList || [])
       }));
     } catch (e) {}
   }, 50);
@@ -1436,8 +1357,8 @@ function saveMapCache(areaData, penyiarList) {
 
 function loadMapCache() {
   try {
-    clearOldMapCacheKeys();
     let raw = localStorage.getItem(MAP_CACHE_KEY);
+    if (!raw) raw = localStorage.getItem('meeting_schedule_data_v2');
     if (!raw) return false;
     const parsed = JSON.parse(raw);
     if (parsed && Array.isArray(parsed.allPins) && parsed.allPins.length > 0) {
@@ -1450,41 +1371,22 @@ function loadMapCache() {
 
 let _lastAppliedVer = null;
 
-// 地区プルダウンの見出し（選択不可）。Mes / Toko は建物の種類なので地区には入れない。
-const AREA_HEADINGS = { '花蓮縣': 'hualien', '台東縣': 'taitung' };
-function isAreaHeading(name) {
-  return Object.prototype.hasOwnProperty.call(AREA_HEADINGS, String(name || '').trim());
-}
-function isBuildingTypeName(name) {
-  const n = String(name || '').trim().toLowerCase();
-  return n === 'mes' || n === 'toko';
-}
-
 function applyMapData(r, changeDistrict = false, fromCache = false) {
-  if (!r || !Array.isArray(r.allPins)) return;
-  // キャッシュ側の空データは無視。サーバー側は0件でも正として反映し、
-  // シートで消したピンがキャッシュから復活しないようにする。
-  if (fromCache && r.allPins.length === 0 && !(Array.isArray(r.areaData) && r.areaData.length > 0) && !(Array.isArray(r.penyiarList) && r.penyiarList.length > 0) && !(Array.isArray(r.pelaporList) && r.pelaporList.length > 0)) return;
-  // サーバー優先: 件数がキャッシュ表示と違う場合はもちろん、
-  // 同じ件数でもサーバーの内容で必ず上書きする。
-  // ただし全く同じ _ver の再取得だけは再描画を省く（内容が同一のため）。
-  const serverCountDiffers = !fromCache && Array.isArray(allP) && allP.length !== r.allPins.length;
-  if (!fromCache && !serverCountDiffers && r._ver && r._ver === _lastAppliedVer) return;
+  if (!r || !Array.isArray(r.allPins) || r.allPins.length === 0) return;
+  if (!fromCache && r._ver && r._ver === _lastAppliedVer) return;
   if (r._ver) _lastAppliedVer = r._ver;
   allP = r.allPins;
 
   if ((isFirstDataLoad || changeDistrict) && allP.length > 0) {
-    const targetLocation = userLocation || { lat: 23.8, lon: 120.9 };
+    const targetLocation = userLocation || { lat: 22.65, lon: 120.35 };
     setNearestDistrict(targetLocation.lat, targetLocation.lon);
   }
 
-  let areaList = Array.isArray(r.areaData) && r.areaData.length > 0
-    ? r.areaData.filter(a => a && a.name && !isBuildingTypeName(a.name))
-    : [];
+  let areaList = Array.isArray(r.areaData) && r.areaData.length > 0 ? r.areaData : [];
   if (areaList.length === 0 && allP.length > 0) {
     const seen = new Set();
     allP.forEach(p => {
-      if (!p.isUniversity && p.district && !isBuildingTypeName(p.district) && !seen.has(p.district)) {
+      if (!p.isUniversity && p.district && !seen.has(p.district)) {
         seen.add(p.district);
         areaList.push({ name: p.district, lat: p.lat, lon: p.lon });
       }
@@ -1493,142 +1395,67 @@ function applyMapData(r, changeDistrict = false, fromCache = false) {
 
   if (areaList.length > 0) {
     window._cachedAreaData = areaList;
-    // 新規追加フォームの地区プルダウンをデータから作る（新地域用）
-    const distSel = document.getElementById('new-alamat-dist');
-    if (distSel) {
-      const prevVal = distSel.value;
-      distSel.innerHTML = '<option value="">-- Pilih --</option>';
-      let currentGroup = null;
-      areaList.forEach(a => {
-        const name = String(a.name || '').trim();
-        if (isAreaHeading(name)) {
-          // 見出しは optgroup なので選択できない（太文字で表示される）
-          currentGroup = document.createElement('optgroup');
-          currentGroup.label = name;
-          currentGroup.style.fontWeight = '900';
-          currentGroup.style.color = AREA_HEADINGS[name] === 'hualien' ? '#0f766e' : '#c2410c';
-          distSel.appendChild(currentGroup);
-          return;
-        }
-        const o = document.createElement('option');
-        o.value = o.innerText = a.name;
-        (currentGroup || distSel).appendChild(o);
-      });
-      if (prevVal && !isAreaHeading(prevVal) && !isBuildingTypeName(prevVal)) distSel.value = prevVal;
-    }
     let l = document.getElementById('optL');
     l.innerHTML = '<div class="option-item" onclick="selA(\'all\',\'Semua Wilayah\')">Semua Wilayah</div>';
 
     window._topAreaOrder = areaList.map(a => a.name);
     areaList.forEach(a => {
-      const name = String(a.name || '').trim();
       let d = document.createElement('div');
+      d.className = 'option-item';
       d.innerText = a.name;
-      if (isAreaHeading(name)) {
-        // 地域全体の見出し: 太文字＋色付き、クリックしても選択されない
-        d.className = 'option-heading option-heading--' + AREA_HEADINGS[name];
-        d.setAttribute('aria-hidden', 'true');
-      } else {
-        d.className = 'option-item';
-        d.onclick = () => selA(a.name, a.name, a.lat, a.lon);
-      }
+      if (a.name.includes("高雄市")) d.style.color = "#000000";
+      else if (a.name.includes("屏東縣")) d.style.color = "#4285F4";
+      d.onclick = () => selA(a.name, a.name, a.lat, a.lon);
       l.appendChild(d);
     });
-    // Mes / Toko は建物の種類なので、地区プルダウンには表示しない
-  } else if (!fromCache) {
-    // サーバーが地区0件なら、古い地区リストも画面から消す
-    window._cachedAreaData = [];
-    window._topAreaOrder = [];
-    const distSel = document.getElementById('new-alamat-dist');
-    if (distSel) distSel.innerHTML = '<option value="">-- Pilih --</option>';
-    const l = document.getElementById('optL');
-    if (l) l.innerHTML = '<div class="option-item" onclick="selA(\'all\',\'Semua Wilayah\')">Semua Wilayah</div>';
+
+    let mesDiv = document.createElement('div');
+    mesDiv.className = 'option-item';
+    mesDiv.innerText = 'Mes';
+    mesDiv.style.color = '#2E7D32';
+    mesDiv.onclick = () => selA('Mes', 'Mes');
+    l.appendChild(mesDiv);
+
+    let tokoDiv = document.createElement('div');
+    tokoDiv.className = 'option-item';
+    tokoDiv.innerText = 'Toko';
+    tokoDiv.style.color = '#6A1B9A';
+    tokoDiv.onclick = () => selA('Toko', 'Toko');
+    l.appendChild(tokoDiv);
   }
 
-  // 報告者（Pelapor）と Penyiar は同一人物リストを共用する。
-  // pelaporList だけ／penyiarList だけ届いても壊れないよう、両方をマージする。
-  const incomingPenyiarList = (Array.isArray(r.penyiarList) || Array.isArray(r.pelaporList))
-    ? [].concat(Array.isArray(r.penyiarList) ? r.penyiarList : [],
-                Array.isArray(r.pelaporList) ? r.pelaporList : [])
-    : null;
-  const locallyAddedPenyiarNames = Array.isArray(window._locallyAddedPenyiarNames)
-    ? window._locallyAddedPenyiarNames
-    : [];
-  // 初期データ取得中に追加した名前は、遅れて届いた古いスナップショットで消さない
-  const effectivePenyiarList = incomingPenyiarList
-    ? Array.from(new Map(
-        incomingPenyiarList.concat(locallyAddedPenyiarNames)
-          .map(name => String(name || '').replace(/\s+/g, ' ').trim())
-          .filter(Boolean)
-          .map(name => [name.toLowerCase(), name])
-      ).values()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
-    : null;
+  if (Array.isArray(r.penyiarList) && r.penyiarList.length > 0) {
+    let ps = document.getElementById('i-p');
+    ps.innerHTML = '<option value="">-- Pilih --</option>';
 
-  if (effectivePenyiarList && effectivePenyiarList.length > 0) {
-    const penyiarSelectIds = ['i-p', 'new-penyiar', 'new-reporter'];
-    const currentPenyiarValues = {};
-    penyiarSelectIds.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) currentPenyiarValues[id] = el.value;
-    });
+    let newPs = document.getElementById('new-penyiar');
+    let newRep = document.getElementById('new-reporter');
+    if (newPs) newPs.innerHTML = '<option value="">-- Pilih --</option>';
+    if (newRep) newRep.innerHTML = '<option value="">-- Pilih --</option>';
 
-    window._allPenyiarList = effectivePenyiarList;
-    penyiarSelectIds.forEach(id => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.innerHTML = '<option value="">-- Pilih --</option>';
-      effectivePenyiarList.forEach(name => {
-        const opt = document.createElement('option');
-        opt.value = name;
-        opt.textContent = name;
-        el.appendChild(opt);
-      });
-      const currentValue = currentPenyiarValues[id] || '';
-      if (currentValue && !effectivePenyiarList.includes(currentValue)) {
-        const opt = document.createElement('option');
-        opt.value = currentValue;
-        opt.textContent = currentValue;
-        el.appendChild(opt);
+    window._allPenyiarList = r.penyiarList;
+
+    r.penyiarList.forEach(p => {
+      let o1 = document.createElement('option');
+      o1.value = o1.innerText = p;
+      ps.appendChild(o1);
+
+      if (newPs) {
+        let o2 = document.createElement('option');
+        o2.value = o2.innerText = p;
+        newPs.appendChild(o2);
       }
-      el.value = currentValue;
-    });
 
-    const detPenyiarLabel = document.getElementById('det-penyiar-label');
-    if (detPenyiarLabel) {
-      const value = currentPenyiarValues['i-p'] || '';
-      detPenyiarLabel.textContent = value || '-- Pilih --';
-      detPenyiarLabel.style.color = value ? '#000' : '#1a73e8';
-    }
-    const newPenyiarLabel = document.getElementById('new-penyiar-label');
-    if (newPenyiarLabel) {
-      const value = currentPenyiarValues['new-penyiar'] || '';
-      newPenyiarLabel.textContent = value || '-- Pilih --';
-      newPenyiarLabel.style.color = value ? '#000' : '#1a73e8';
-    }
-    const reporterLabel = document.getElementById('reporter-label');
-    if (reporterLabel) {
-      const value = currentPenyiarValues['new-reporter'] || '';
-      reporterLabel.textContent = value || '-- Pilih --';
-      reporterLabel.style.color = value ? '#000' : '#1a73e8';
-    }
-  } else if (!fromCache && incomingPenyiarList) {
-    // サーバーが伝道者0件なら、古いリストも画面・キャッシュから消す
-    window._allPenyiarList = [];
-    ['i-p', 'new-penyiar', 'new-reporter'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.innerHTML = '<option value="">-- Pilih --</option>';
-    });
-    ['det-penyiar-label', 'new-penyiar-label', 'reporter-label'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.textContent = '-- Pilih --';
-        el.style.color = '#1a73e8';
+      if (newRep) {
+        let o3 = document.createElement('option');
+        o3.value = o3.innerText = p;
+        newRep.appendChild(o3);
       }
     });
   }
 
   if (!fromCache) {
-    saveMapCache(areaList, effectivePenyiarList || r.penyiarList || r.pelaporList);
+    saveMapCache(areaList, r.penyiarList);
   }
   fP();
 }
@@ -1869,144 +1696,6 @@ function ensurePenyiarOptionsLoaded() {
   }
 }
 
-function refreshPenyiarOptions() {
-  const selectIds = ['i-p', 'new-penyiar', 'new-reporter'];
-  const currentValues = {};
-  selectIds.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) currentValues[id] = el.value;
-  });
-
-  const seen = new Set();
-  window._allPenyiarList = (window._allPenyiarList || [])
-    .map(name => String(name || '').replace(/\s+/g, ' ').trim())
-    .filter(name => {
-      const key = name.toLowerCase();
-      if (!name || seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
-
-  selectIds.forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.innerHTML = '<option value="">-- Pilih --</option>';
-    window._allPenyiarList.forEach(name => {
-      const opt = document.createElement('option');
-      opt.value = name;
-      opt.textContent = name;
-      el.appendChild(opt);
-    });
-    if (currentValues[id] && window._allPenyiarList.includes(currentValues[id])) {
-      el.value = currentValues[id];
-    }
-  });
-
-  renderNewPenyiarList();
-  renderDetPenyiarList();
-  if (typeof renderReporterList === 'function') renderReporterList();
-}
-
-let _addingPenyiar = false;
-
-// 報告者（Pelapor）と Penyiar は同一人物リスト（window._allPenyiarList）を
-// 共用する。どちらから追加しても、両方のプルダウンに反映される。
-function addSharedNameFromInput(options) {
-  if (_addingPenyiar) return;
-  const input = document.getElementById(options.inputId);
-  if (!input) return;
-  const name = input.value.replace(/\s+/g, ' ').trim();
-  if (!name) {
-    input.focus();
-    if (typeof showToast === 'function') showToast('Nama masih kosong / 名前を入力してください');
-    return;
-  }
-  if (name.length > 80) {
-    input.focus();
-    if (typeof showToast === 'function') showToast('Nama terlalu panjang / 名前が長すぎます');
-    return;
-  }
-
-  const controls = [
-    document.getElementById('new-penyiar-new-name'),
-    document.getElementById('new-penyiar-add-btn'),
-    document.getElementById('det-penyiar-new-name'),
-    document.getElementById('det-penyiar-add-btn'),
-    document.getElementById('new-reporter-new-name'),
-    document.getElementById('new-reporter-add-btn')
-  ].filter(Boolean);
-  const addButton = document.getElementById(options.buttonId);
-  const originalButtonText = addButton ? addButton.textContent : '';
-
-  _addingPenyiar = true;
-  controls.forEach(el => { el.disabled = true; });
-  if (addButton) addButton.textContent = 'Menyimpan...';
-
-  const finish = () => {
-    _addingPenyiar = false;
-    controls.forEach(el => { el.disabled = false; });
-    if (addButton) addButton.textContent = originalButtonText;
-  };
-
-  const runner = google.script.run
-    .withSuccessHandler(result => {
-      finish();
-      const savedName = String((result && result.name) || name).trim();
-      if (!Array.isArray(window._locallyAddedPenyiarNames)) window._locallyAddedPenyiarNames = [];
-      if (!window._locallyAddedPenyiarNames.some(n => String(n).toLowerCase() === savedName.toLowerCase())) {
-        window._locallyAddedPenyiarNames.push(savedName);
-      }
-      if (!Array.isArray(window._allPenyiarList)) window._allPenyiarList = [];
-      window._allPenyiarList.push(savedName);
-      refreshPenyiarOptions();
-      input.value = '';
-      const search = document.getElementById(options.searchId);
-      if (search) search.value = '';
-      options.select(savedName);
-      if (typeof saveMapCache === 'function' && Array.isArray(allP) && allP.length > 0) {
-        saveMapCache(window._cachedAreaData || [], window._allPenyiarList);
-      }
-      if (typeof showToast === 'function') {
-        showToast(result && result.duplicate
-          ? 'Nama sudah ada: ' + savedName
-          : '✅ Nama ditambahkan: ' + savedName);
-      }
-    })
-    .withFailureHandler(err => {
-      finish();
-      input.focus();
-      if (typeof showToast === 'function') {
-        showToast('Gagal menambah nama: ' + ((err && err.message) || err));
-      }
-    });
-  if (options.action === 'addPelapor') runner.addPelapor(name);
-  else runner.addPenyiar(name);
-}
-
-function addPenyiarFromInput(context) {
-  addSharedNameFromInput({
-    inputId: context + '-penyiar-new-name',
-    buttonId: context + '-penyiar-add-btn',
-    searchId: context + '-penyiar-search',
-    action: 'addPenyiar',
-    select: savedName => {
-      if (context === 'new') selectNewPenyiar(savedName);
-      else selectDetPenyiar(savedName);
-    }
-  });
-}
-
-function addPelaporFromInput() {
-  addSharedNameFromInput({
-    inputId: 'new-reporter-new-name',
-    buttonId: 'new-reporter-add-btn',
-    searchId: 'new-reporter-search',
-    action: 'addPelapor',
-    select: savedName => selectReporter(savedName)
-  });
-}
-
 function selectDetPenyiar(name) {
   ensurePenyiarOptionsLoaded();
   const sel = document.getElementById('i-p');
@@ -2041,8 +1730,8 @@ function startInitialFetch() {
   const districtLabel = document.getElementById('curD');
   if (districtLabel) districtLabel.innerText = 'Semua Wilayah';
 
-  map.setView([23.8, 120.9], 8);
-  fetchData(23.8, 120.9);
+  map.setView([22.65, 120.35], 11);
+  fetchData(22.65, 120.35);
 }
 
 let isLocating = false;
@@ -2107,20 +1796,15 @@ function goL(isAuto = false) {
   );
 }
 
-let _toastHideTimer = null;
-let _toastResetTimer = null;
-
 function showToast(message) {
   let toast = document.getElementById("copied-toast");
   if (!toast) return;
 
-  if (_toastHideTimer) clearTimeout(_toastHideTimer);
-  if (_toastResetTimer) clearTimeout(_toastResetTimer);
   toast.innerText = message;
   toast.classList.add("show");
-  _toastHideTimer = setTimeout(() => {
+  setTimeout(() => {
     toast.classList.remove("show");
-    _toastResetTimer = setTimeout(() => {
+    setTimeout(() => {
       toast.innerText = "✨ Copied!";
     }, 300);
   }, 2500);
@@ -2147,6 +1831,13 @@ function rcPenolakan(d) {
   return !isNaN(t) && (Date.now() - t) / 864e5 <= 365;
 }
 
+// Hasil=Pindah（引っ越し済み・再訪問不要）のピンは地図に表示しない。
+// シート側の表記揺れ（前後の空白・大文字小文字）でも確実に除外する。
+function isPindahPin(p) {
+  return !!p && !p.isUniversity &&
+    String(p.hasil || '').trim().toLowerCase() === 'pindah';
+}
+
 function fP() {
   const mapEl = document.getElementById('map');
   if (!map || !mLayer || !mapEl || mapEl.clientWidth === 0 || mapEl.clientHeight === 0) return;
@@ -2161,7 +1852,7 @@ function fP() {
     if (isNaN(lat) || isNaN(lon)) return false;
     if (!bounds.contains([lat, lon])) return false;
 
-    if (!p.isUniversity && p.hasil === 'Pindah') return false;
+    if (isPindahPin(p)) return false;
     if (selD === 'all') return true;
     if (selD === 'Mes') return !p.isUniversity && p.jenis === 'Mes';
     if (selD === 'Toko') return !p.isUniversity && p.jenis === 'Toko';
@@ -2211,19 +1902,14 @@ function fP() {
   mLayer.addLayers(markers);
 }
 
-function selA(i,n,la,lo){
-  // Mes / Toko（建物の種類）と花蓮縣・台東縣（見出し）は地区として選択しない
-  const key = String(i || '').trim();
-  if (key.toLowerCase() === 'mes' || key.toLowerCase() === 'toko' || key === '花蓮縣' || key === '台東縣') { i = 'all'; n = 'Semua Wilayah'; }
-  isFirstDataLoad = false; selD=i; document.getElementById('curD').innerText=n; if(la) map.flyTo([la,lo],16); fP(); cls();
-}
+function selA(i,n,la,lo){ isFirstDataLoad = false; selD=i; document.getElementById('curD').innerText=n; if(la) map.flyTo([la,lo],16); fP(); cls(); }
 function doSearch() {
   let val = document.getElementById('s-input').value.trim().toLowerCase();
   let resDiv = document.getElementById('s-res');
   resDiv.innerHTML = '';
   if (!val) return;
 
-  let matches = allP.filter(p => String(p.alamat || '').toLowerCase().includes(val));
+  let matches = allP.filter(p => !isPindahPin(p) && String(p.alamat || '').toLowerCase().includes(val));
   matches.sort((a, b) => String(a.alamat || '').localeCompare(String(b.alamat || '')));
 
   matches.slice(0, 20).forEach(p => {
@@ -2300,7 +1986,6 @@ function showPlusModal() {
 
     const ids = [
       'new-reporter',
-      'new-sidang',
       'new-alamat-dist',
       'new-detail',
       'new-catatan',
@@ -2354,7 +2039,7 @@ function showPlusModal() {
       btn.innerText = "SIMPAN DATA";
     }
 
-    const requiredIds = ['new-reporter', 'new-sidang', 'new-alamat-dist', 'new-detail', 'new-hasil', 'new-jenis'];
+    const requiredIds = ['new-reporter', 'new-alamat-dist', 'new-detail', 'new-hasil', 'new-jenis'];
     requiredIds.forEach(id => {
       const el = document.getElementById(id);
       if (el) {
@@ -2391,7 +2076,7 @@ function closePlusModal() {
   }
 
   const ids = [
-    'new-reporter', 'new-sidang', 'new-alamat-dist', 'new-detail',
+    'new-reporter', 'new-alamat-dist', 'new-detail',
     'new-jenis', 'new-hasil', 'new-tgl-bertemu',
     'new-tgl-kunjungan', 'new-agama', 'new-penyiar', 'new-catatan'
   ];
@@ -2468,7 +2153,6 @@ function checkDuplicateRealtime() {
 
 function saveNewAddress() {
   const elRep = document.getElementById('new-reporter');
-  const elSid = document.getElementById('new-sidang');
   const elDist = document.getElementById('new-alamat-dist');
   const elDet = document.getElementById('new-detail');
   const elJen = document.getElementById('new-jenis');
@@ -2481,7 +2165,6 @@ function saveNewAddress() {
 
   const requiredChecks = [
     { el: elRep, visualEl: repTrig },
-    { el: elSid, visualEl: elSid },
     { el: elDist, visualEl: elDist },
     { el: elDet, visualEl: elDet },
     { el: elJen, visualEl: elJen },
@@ -2489,7 +2172,7 @@ function saveNewAddress() {
   ];
 
   requiredChecks.forEach(({ el, visualEl }) => {
-    if (!el || !String(el.value).trim()) {
+    if (!el || !el.value) {
       const target = visualEl || el;
       if (target) {
         target.classList.add('error-bg', 'pink-highlight');
@@ -2529,7 +2212,7 @@ function saveNewAddress() {
       }
     }
     setTimeout(() => {
-      ['new-reporter', 'new-sidang', 'new-alamat-dist', 'new-detail', 'new-jenis', 'new-hasil'].forEach(id => {
+      ['new-reporter', 'new-alamat-dist', 'new-detail', 'new-jenis', 'new-hasil'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.remove('shake-only');
       });
@@ -2550,8 +2233,7 @@ function saveNewAddress() {
     jenis: elJen.value,
     agama: document.getElementById('new-agama').value,
     penyiar: document.getElementById('new-penyiar').value,
-    reporter: elRep.value,
-    sidang: elSid ? elSid.value.trim() : ''
+    reporter: elRep.value
   };
 
   google.script.run
@@ -2566,7 +2248,7 @@ function saveNewAddress() {
         btn.style.opacity = '1';
         btn.style.cursor = 'pointer';
 
-        ['new-reporter', 'new-sidang', 'new-alamat-dist', 'new-detail', 'new-jenis', 'new-hasil', 'new-tgl-bertemu', 'new-tgl-kunjungan', 'new-agama', 'new-penyiar', 'new-catatan'].forEach(id => {
+        ['new-reporter', 'new-alamat-dist', 'new-detail', 'new-jenis', 'new-hasil', 'new-tgl-bertemu', 'new-tgl-kunjungan', 'new-agama', 'new-penyiar', 'new-catatan'].forEach(id => {
           const el = document.getElementById(id);
           if (el) { el.value = ""; el.classList.remove('error-bg'); }
         });
@@ -2574,8 +2256,8 @@ function saveNewAddress() {
 
         closePlusModal();
         if (typeof fetchData === 'function') {
-          const lat = (typeof userLocation !== 'undefined' && userLocation) ? userLocation.lat : 23.8;
-          const lon = (typeof userLocation !== 'undefined' && userLocation) ? userLocation.lon : 120.9;
+          const lat = (typeof userLocation !== 'undefined' && userLocation) ? userLocation.lat : 22.65;
+          const lon = (typeof userLocation !== 'undefined' && userLocation) ? userLocation.lon : 120.35;
           fetchData(lat, lon, false);
         }
       }, 1000);
@@ -2692,7 +2374,7 @@ function getAgDistrictOptions() {
   if (Array.isArray(window._topAreaOrder)) {
     window._topAreaOrder.forEach(name => {
       const clean = String(name || '').trim();
-      if (clean && clean.toLowerCase() !== 'mes' && clean.toLowerCase() !== 'toko' && !seen.has(clean)) {
+      if (clean && !seen.has(clean)) {
         seen.add(clean);
         list.push(clean);
       }
@@ -2701,7 +2383,7 @@ function getAgDistrictOptions() {
 
   if (Array.isArray(allP)) {
     allP.forEach(p => {
-      if (!p.isUniversity && p.district && p.district !== 'Lainnya' && String(p.district).trim().toLowerCase() !== 'mes' && String(p.district).trim().toLowerCase() !== 'toko') {
+      if (!p.isUniversity && p.district && p.district !== 'Lainnya') {
         const clean = String(p.district).trim();
         if (clean && !seen.has(clean)) {
           seen.add(clean);
@@ -2723,11 +2405,10 @@ function populateAgDistricts() {
   const list = getAgDistrictOptions();
   let currentVal = hiddenInput.value || 'all';
 
-  const agHeadings = { '花蓮縣': 'hualien', '台東縣': 'taitung' };
-  if (currentVal === 'all' && typeof selD !== 'undefined' && selD && selD !== 'all' && list.includes(selD) && !agHeadings[selD]) {
+  if (currentVal === 'all' && typeof selD !== 'undefined' && selD && selD !== 'all' && list.includes(selD)) {
     currentVal = selD;
   }
-  if (currentVal !== 'all' && (!list.includes(currentVal) || agHeadings[currentVal])) {
+  if (currentVal !== 'all' && !list.includes(currentVal)) {
     currentVal = 'all';
   }
 
@@ -2740,12 +2421,9 @@ function populateAgDistricts() {
   );
 
   listEl.innerHTML = items.map(item => {
-    const safeText = String(item.label).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    if (agHeadings[item.value]) {
-      return `<div class="ag-district-heading ag-district-heading--${agHeadings[item.value]}" aria-hidden="true">${safeText}</div>`;
-    }
     const isSelected = item.value === currentVal;
     const safeVal = String(item.value).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const safeText = String(item.label).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const activeStyle = isSelected ? 'font-weight:800; color:#1a73e8; background:#eef5ff;' : 'font-weight:600; color:#222;';
     return `<div class="ag-district-option" onclick="selectAgDistrict('${safeVal}')" style="${activeStyle}">${isSelected ? '✓ ' : ''}${safeText}</div>`;
   }).join('');
@@ -2791,13 +2469,13 @@ function selectAgDistrict(val) {
         map.setView([userLocation.lat, userLocation.lon], 17);
       } else {
         map.once('moveend', () => { if (typeof fP === 'function') fP(); });
-        map.setView([23.8, 120.9], 8);
+        map.setView([22.65, 120.35], 11);
       }
       if (typeof fP === 'function') fP();
       return;
     }
 
-    const targetPins = allP.filter(p => !p.isUniversity && p.district === val && !isNaN(parseFloat(p.lat)) && !isNaN(parseFloat(p.lon)));
+    const targetPins = allP.filter(p => !p.isUniversity && !isPindahPin(p) && p.district === val && !isNaN(parseFloat(p.lat)) && !isNaN(parseFloat(p.lon)));
     if (targetPins.length > 0) {
       const centerLat = targetPins.reduce((s, p) => s + parseFloat(p.lat), 0) / targetPins.length;
       const centerLon = targetPins.reduce((s, p) => s + parseFloat(p.lon), 0) / targetPins.length;
@@ -3014,6 +2692,7 @@ function runAutoGrouping() {
     if (!includeMes && p.jenis === 'Mes') return false;
     if (distSel !== 'all' && p.district !== distSel) return false;
     if (p.isUniversity) return false;
+    if (isPindahPin(p)) return false;
     if (p.penyiar && String(p.penyiar).trim() !== '') return false;
     if (isRejected365(p)) return false;
     if (isRecentMetRed(p)) return false;
@@ -3677,39 +3356,19 @@ function runAutoGrouping() {
       <div id="reporter-dropdown" style="display:none; border:1px solid #ccc; border-radius:8px; background:#fff; margin-top:4px; box-shadow:0 6px 18px rgba(0,0,0,0.15); overflow:hidden;">
         <input type="text" id="new-reporter-search" placeholder="Cari pelapor..." oninput="renderReporterList()" style="height:38px !important; min-height:38px !important; max-height:38px !important; padding:6px 10px !important; border:none !important; border-bottom:1px solid #eee !important; border-radius:0 !important; font-size:16px;">
         <div id="reporter-list-items" style="max-height:170px; overflow-y:auto; -webkit-overflow-scrolling:touch;"></div>
-        <div style="display:flex; flex-direction:column; gap:6px; padding:8px; border-top:1px solid #eee; background:#f8fbff;">
-          <input type="text" id="new-reporter-new-name" maxlength="80" placeholder="＋ Nama baru / 新しい名前" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();addPelaporFromInput();}" style="width:100%; box-sizing:border-box; height:40px !important; min-height:40px !important; max-height:40px !important; padding:6px 10px !important; border:1px solid #bcd3f5 !important; border-radius:8px !important; font-size:16px; background:#fff;">
-          <button type="button" id="new-reporter-add-btn" onclick="addPelaporFromInput()" style="width:100%; height:40px; padding:0 12px; border:none; border-radius:8px; background:#1a73e8; color:#fff; font-size:15px; font-weight:700; cursor:pointer;">＋ Tambah</button>
-        </div>
       </div>
-    </div>
-
-    <div class="form-group">
-      <label>🏠 Sidang（會眾名）<span style="color:red"> *</span></label>
-      <select id="new-sidang">
-        <option value="">-- Pilih --</option>
-        <option value="花蓮會眾">花蓮會眾</option>
-        <option value="花蓮他加祿語小組">花蓮他加祿語小組</option>
-        <option value="吉安會眾">吉安會眾</option>
-        <option value="吉安閩南語會眾">吉安閩南語會眾</option>
-        <option value="光復會眾">光復會眾</option>
-        <option value="玉里鎮北部會眾">玉里鎮北部會眾</option>
-        <option value="玉里鎮南部會眾">玉里鎮南部會眾</option>
-        <option value="成功會眾">成功會眾</option>
-        <option value="池上會眾">池上會眾</option>
-        <option value="關山會眾">關山會眾</option>
-        <option value="台東會眾">台東會眾</option>
-        <option value="台東國語會眾">台東國語會眾</option>
-        <option value="台東南部會眾">台東南部會眾</option>
-        <option value="大武會眾">大武會眾</option>
-      </select>
     </div>
 
     <div class="form-group">
       <label>📍 Kota / Distrik<span style="color:red"> *</span></label>
       <select id="new-alamat-dist" onchange="checkDuplicateRealtime()">
         <option value="">-- Pilih --</option>
-          <!-- 地区リストはスプレッドシートのデータ（areaData）から自動で入ります -->
+        <optgroup label="高雄市">
+          <option value="高雄市鼓山區">高雄市鼓山區</option><option value="高雄市左營區">高雄市左營區</option><option value="高雄市楠梓區">高雄市楠梓區</option><option value="高雄市橋頭區">高雄市橋頭區</option><option value="高雄市三民區">高雄市三民區</option><option value="高雄市新興區">高雄市新興區</option><option value="高雄市前金區">高雄市前金區</option><option value="高雄市鹽埕區">高雄市鹽埕區</option><option value="高雄市苓雅區">高雄市苓雅區</option><option value="高雄市大社區">高雄市大社區</option><option value="高雄市仁武區">高雄市仁武區</option><option value="高雄市鳥松區">高雄市鳥松區</option><option value="高雄市大樹區">高雄市大樹區</option><option value="高雄市鳳山區">高雄市鳳山區</option><option value="高雄市大寮區">高雄市大寮區</option><option value="高雄市林園區">高雄市林園區</option><option value="高雄市前鎮區">高雄市前鎮區</option><option value="高雄市小港區">高雄市小港區</option><option value="高雄市旗津區">高雄市旗津區</option><option value="高雄市旗山區">高雄市旗山區</option><option value="高雄市美濃區">高雄市美濃區</option><option value="高雄市六龜區">高雄市六龜區</option>
+        </optgroup>
+        <optgroup label="屏東縣">
+          <option value="屏東縣屏東市">屏東縣屏東市</option><option value="屏東縣九如鄉">屏東縣九如鄉</option><option value="屏東縣里港鄉">屏東縣里港鄉</option><option value="屏東縣高樹鄉">屏東縣高樹鄉</option><option value="屏東縣鹽埔鄉">屏東縣鹽埔鄉</option><option value="屏東縣長治鄉">屏東縣長治鄉</option><option value="屏東縣内埔鄉">屏東縣内埔鄉</option><option value="屏東縣万丹鄉">屏東縣万丹鄉</option><option value="屏東縣竹田鄉">屏東縣竹田鄉</option><option value="屏東縣万巒鄉">屏東縣万巒鄉</option><option value="屏東縣潮州鎮">屏東縣潮州鎮</option><option value="屏東縣新園鄉">屏東縣新園鄉</option><option value="屏東縣崁頂鄉">屏東縣崁頂鄉</option><option value="屏東縣南州鄉">屏東縣南州鄉</option><option value="屏東縣東港鎮">屏東縣東港鎮</option><option value="屏東縣林邊鄉">屏東縣林邊鄉</option><option value="屏東縣新埤鄉">屏東縣新埤鄉</option><option value="屏東縣佳冬鄉">屏東縣佳冬鄉</option><option value="屏東縣枋寮鄉">屏東縣枋寮鄉</option><option value="屏東縣恒春鎮">屏東縣恒春鎮</option><option value="屏東縣満州鄉">屏東縣満州鄉</option><option value="屏東縣牡丹鄉">屏東縣牡丹鄉</option><option value="屏東縣霧台鄉">屏東縣霧台鄉</option><option value="屏東縣泰武鄉">屏東縣泰武鄉</option><option value="屏東縣麟洛鄉">屏東縣麟洛鄉</option><option value="屏東縣瑪家鄉">屏東縣瑪家鄉</option>
+        </optgroup>
       </select>
     </div>
 
@@ -3779,10 +3438,6 @@ function runAutoGrouping() {
       <div id="new-penyiar-dropdown" style="display:none; border:1px solid #ccc; border-radius:8px; background:#fff; margin-top:4px; box-shadow:0 6px 18px rgba(0,0,0,0.15); overflow:hidden;">
         <input type="text" id="new-penyiar-search" placeholder="Cari penyiar..." oninput="renderNewPenyiarList()" style="height:38px !important; min-height:38px !important; max-height:38px !important; padding:6px 10px !important; border:none !important; border-bottom:1px solid #eee !important; border-radius:0 !important; font-size:16px;">
         <div id="new-penyiar-list-items" style="max-height:170px; overflow-y:auto; -webkit-overflow-scrolling:touch;"></div>
-        <div style="display:flex; flex-direction:column; gap:6px; padding:8px; border-top:1px solid #eee; background:#f8fbff;">
-          <input type="text" id="new-penyiar-new-name" maxlength="80" placeholder="＋ Nama baru / 新しい名前" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();addPenyiarFromInput('new');}" style="width:100%; box-sizing:border-box; height:40px !important; min-height:40px !important; max-height:40px !important; padding:6px 10px !important; border:1px solid #bcd3f5 !important; border-radius:8px !important; font-size:16px; background:#fff;">
-          <button type="button" id="new-penyiar-add-btn" onclick="addPenyiarFromInput('new')" style="width:100%; height:40px; padding:0 12px; border:none; border-radius:8px; background:#1a73e8; color:#fff; font-size:15px; font-weight:700; cursor:pointer;">＋ Tambah</button>
-        </div>
       </div>
     </div>
 
