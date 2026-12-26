@@ -1088,10 +1088,23 @@ function opD(p) {
 
   const gmBtn = document.getElementById('gm-l');
   gmBtn.onclick = () => {
-    const url = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;
-    window.open(url, '_blank');
-  };
+    if (typeof saveOpenPinState === 'function') saveOpenPinState(p);
 
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    if (isIOS) {
+      const appUrl = `comgooglemaps://?q=${p.lat},${p.lon}&center=${p.lat},${p.lon}&zoom=17`;
+      try {
+        (window.top || window).location.href = appUrl;
+      } catch (e) {
+        window.location.href = appUrl;
+      }
+    } else {
+      const url = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;
+      window.open(url, '_blank');
+    }
+  };
   document.querySelectorAll('.auto-notice').forEach(span => {
     span.style.display = p.isUniversity ? 'none' : 'block';
   });
