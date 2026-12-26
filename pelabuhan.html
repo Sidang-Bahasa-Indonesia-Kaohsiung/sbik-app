@@ -590,6 +590,34 @@ textarea::placeholder {
 #customAlertModal .modal-content > div:first-child {
   font-size: 32px !important;
 }
+.search-container {
+  position: relative;
+  width: 100%;
+}
+#searchInput {
+  padding-right: 52px !important;
+}
+.search-clear-btn {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: #cbd5e1;
+  color: #ffffff;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.search-clear-btn:active {
+  background: #94a3b8;
+}
 </style>
 </head>
 <body>
@@ -622,8 +650,14 @@ textarea::placeholder {
     <input type="text" id="searchInput" placeholder="Nama Kapal / Nama Crew" 
            autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"
            oninput="search(this.value)">
+    <button type="button" id="searchClearBtn" class="search-clear-btn" onclick="clearSearchInput()" aria-label="Hapus pencarian">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
   </div>
-  
+
   <div id="result"></div>
   
   <div id="addBtnContainer">
@@ -643,7 +677,6 @@ textarea::placeholder {
     </a>
   </div>
 </div>
-
 <div id="editModal" class="modal-overlay"><div class="modal-content">
   <div class="modal-title" id="modalTitle">✏️ Perbarui Data</div>
   <div class="form-group"><span class="form-label">🚢 Nama Kapal <span class="required">*</span></span><input type="text" id="editShip" placeholder="Nama Kapal"></div>
@@ -797,8 +830,23 @@ function updatePublisherSelect(v) {
   s.innerHTML = '<option value=""></option>';
   cachedPublisherNames.forEach(n => s.innerHTML += `<option value="${n}" ${n===v?'selected':''}>${n}</option>`);
 }
+function updateSearchClearBtn() {
+  const inp = document.getElementById("searchInput");
+  const clearBtn = document.getElementById("searchClearBtn");
+  if (!inp || !clearBtn) return;
+  clearBtn.style.display = inp.value.length > 0 ? "flex" : "none";
+}
+
+function clearSearchInput() {
+  const inp = document.getElementById("searchInput");
+  if (!inp) return;
+  inp.value = "";
+  search("");
+  inp.focus();
+}
 
 function search(k){
+  updateSearchClearBtn();
   clearTimeout(timeoutId); 
   const kw = k.trim(); 
   currentSearchKeyword = kw;
@@ -810,7 +858,6 @@ function search(k){
   }
 
   updateAddButtonText(kw);
-
   if (Array.isArray(rawCrewListCache)) {
     showResult(filterCrewLocal(rawCrewListCache, kw));
     return;
