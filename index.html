@@ -1593,11 +1593,9 @@ function saveJoinList(newVal) {
 
 <style>
   #rep-submit-btn.is-sending {
-    font-size: 12px !important;
-    letter-spacing: 0 !important;
-    opacity: 0.85;
-    cursor: wait !important;
-  }
+  opacity: 0.85;
+  cursor: wait !important;
+}
 </style>
 
 <div id="report-modal" onclick="if(event.target === this) closeReportModal()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:30000; align-items:center; justify-content:center; padding:calc(72px + env(safe-area-inset-top)) 12px calc(72px + env(safe-area-inset-bottom, 0px)) 12px; opacity:0; transition:opacity 0.35s ease; box-sizing:border-box;">
@@ -2076,7 +2074,7 @@ function submitReportForm() {
   const btn = document.getElementById('rep-submit-btn');
   btn.disabled = true;
   btn.classList.add('is-sending');
-  btn.innerText = "Mengirim / 傳送中...";
+  btn.innerText = "Sending...";
 
   const payload = {
     month: month,
