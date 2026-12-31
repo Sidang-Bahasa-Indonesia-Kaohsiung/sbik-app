@@ -1591,17 +1591,26 @@ function saveJoinList(newVal) {
   </div>
 </div>
 
-<div id="report-modal" onclick="if(event.target === this) closeReportModal()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:30000; align-items:center; justify-content:center; padding:calc(76px + env(safe-area-inset-top)) 16px 92px 16px; opacity:0; transition:opacity 0.35s ease; box-sizing:border-box;">
-  <div id="report-modal-card" onclick="event.stopPropagation()" style="background:linear-gradient(180deg, #e8f5e9 0%, #f1f8e9 28%, #f1f8e9 100%); width:100%; max-width:276px; max-height:calc(100dvh - 168px - env(safe-area-inset-top)); overflow-y:auto; border-radius:18px; border:1.5px solid #66bb6a; padding:14px 14px 16px 14px; box-shadow:0 14px 36px rgba(20,83,45,0.32); font-family:sans-serif; position:relative; box-sizing:border-box; transform:translateY(12px); transition:transform 0.35s ease;">
-    <div style="text-align:center; margin-bottom:12px; padding-bottom:10px; border-bottom:2px solid #43a047;">
-      <div style="display:flex; width:100%; height:42px; margin:0 auto; align-items:center; justify-content:center; gap:7px; background:linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%); border:1.5px solid #a5d6a7; border-radius:999px; padding:0 16px; box-sizing:border-box; box-shadow:0 5px 14px rgba(27,94,32,0.28);">
+<style>
+  #rep-submit-btn.is-sending {
+    font-size: 12px !important;
+    letter-spacing: 0 !important;
+    opacity: 0.85;
+    cursor: wait !important;
+  }
+</style>
+
+<div id="report-modal" onclick="if(event.target === this) closeReportModal()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:30000; align-items:center; justify-content:center; padding:calc(72px + env(safe-area-inset-top)) 12px calc(72px + env(safe-area-inset-bottom, 0px)) 12px; opacity:0; transition:opacity 0.35s ease; box-sizing:border-box;">
+  <div id="report-modal-card" onclick="event.stopPropagation()" style="background:linear-gradient(180deg, #e8f5e9 0%, #f1f8e9 28%, #f1f8e9 100%); width:100%; max-width:360px; max-height:calc(100dvh - 144px - env(safe-area-inset-top) - env(safe-area-inset-bottom, 0px)); overflow-y:auto; border-radius:18px; border:1.5px solid #66bb6a; padding:16px 16px 18px 16px; box-shadow:0 14px 36px rgba(20,83,45,0.32); font-family:sans-serif; position:relative; box-sizing:border-box; transform:translateY(12px); transition:transform 0.35s ease;">
+    <div style="text-align:center; margin-bottom:14px; padding-bottom:10px; border-bottom:2px solid #43a047;">
+      <div style="display:flex; width:100%; height:44px; margin:0 auto; align-items:center; justify-content:center; gap:7px; background:linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%); border:1.5px solid #a5d6a7; border-radius:999px; padding:0 16px; box-sizing:border-box; box-shadow:0 5px 14px rgba(27,94,32,0.28);">
         <h3 style="margin:0; font-size:16px; font-weight:900; color:#ffffff; letter-spacing:0.3px; line-height:1; white-space:nowrap; display:inline-flex; align-items:center; text-shadow:0 2px 4px rgba(0,0,0,0.35);">
           Laporan Dinas Lapangan
         </h3>
       </div>
     </div>
 
-    <div id="rep-name-box" style="margin-bottom:11px; position:relative;">
+    <div id="rep-name-box" style="margin-bottom:12px; position:relative;">
       <select id="rep-name" onchange="syncReportNameSearchFromSelect(); updateFieldPromptStyle(this);" style="display:none;">
         <option value="">Nama / 姓名</option>
       </select>
@@ -1613,7 +1622,7 @@ function saveJoinList(newVal) {
           placeholder="Nama / 姓名"
           oninput="renderReportNameCandidates()"
           onfocus="renderReportNameCandidates()"
-          style="width:100%; height:42px; padding:0 34px 0 10px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:15px; font-weight:700; color:#111; box-sizing:border-box;"
+          style="width:100%; height:44px; padding:0 36px 0 12px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:15px; font-weight:700; color:#111; box-sizing:border-box;"
         >
         <button
           type="button"
@@ -1626,12 +1635,12 @@ function saveJoinList(newVal) {
 
       <div
         id="rep-name-candidates"
-        style="display:none; max-height:148px; overflow-y:auto; margin-top:4px; background:#ffffff; border:1.5px solid #86efac; border-radius:10px; box-shadow:0 8px 18px rgba(0,0,0,0.12); -webkit-overflow-scrolling:touch;"
+        style="display:none; max-height:160px; overflow-y:auto; margin-top:4px; background:#ffffff; border:1.5px solid #86efac; border-radius:10px; box-shadow:0 8px 18px rgba(0,0,0,0.12); -webkit-overflow-scrolling:touch;"
       ></div>
     </div>
 
-    <div style="margin-bottom:11px;">
-      <select id="rep-month" onchange="updateFieldPromptStyle(this)" style="width:100%; height:44px; padding:0 10px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:14px; font-weight:700; color:#111; box-sizing:border-box;">
+    <div style="margin-bottom:12px;">
+      <select id="rep-month" onchange="updateFieldPromptStyle(this)" style="width:100%; height:44px; padding:0 10px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:15px; font-weight:700; color:#111; box-sizing:border-box;">
         <option value="" selected>Bulan / 月份</option>
         <option value="1月 (Januari)">Januari / 1月</option>
         <option value="2月 (Februari)">Februari / 2月</option>
@@ -1648,8 +1657,8 @@ function saveJoinList(newVal) {
       </select>
     </div>
 
-    <div style="margin-bottom:11px;">
-      <select id="rep-status" onchange="handleReportStatusChange(); updateFieldPromptStyle(this);" style="width:100%; height:44px; padding:0 10px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:14px; font-weight:700; color:#111; box-sizing:border-box;">
+    <div style="margin-bottom:12px;">
+      <select id="rep-status" onchange="handleReportStatusChange(); updateFieldPromptStyle(this);" style="width:100%; height:44px; padding:0 10px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:15px; font-weight:700; color:#111; box-sizing:border-box;">
         <option value="" selected>Opsi pelayanan / 服務項目</option>
         <option value="Penyiar / 傳道員">Penyiar / 傳道員</option>
         <option value="Perintis Ekstra / 輔助先驅">Perintis Ekstra / 輔助先驅</option>
@@ -1658,40 +1667,40 @@ function saveJoinList(newVal) {
       </select>
     </div>
 
-    <div id="rep-participated-box" style="margin-bottom:10px;">
-      <label style="display:flex; align-items:center; gap:8px; background:#f8fafc; border:1.5px solid #cbd5e1; padding:8px 10px; border-radius:9px; cursor:pointer; user-select:none;">
-        <input type="checkbox" id="rep-participated" checked style="width:18px; height:18px; accent-color:#2e7d32; flex-shrink:0;">
-        <span style="font-size:13px; font-weight:800; color:#1e293b; line-height:1.25;">
+    <div id="rep-participated-box" style="margin-bottom:12px;">
+      <label style="display:flex; align-items:center; gap:10px; background:#f8fafc; border:1.5px solid #cbd5e1; padding:10px 12px; border-radius:10px; cursor:pointer; user-select:none;">
+        <input type="checkbox" id="rep-participated" checked style="width:19px; height:19px; accent-color:#2e7d32; flex-shrink:0;">
+        <span style="font-size:14px; font-weight:800; color:#1e293b; line-height:1.25;">
           Berpartisipasi dalam dinas
           <span style="display:block; font-size:12px; color:#475569;">有參與傳道工作</span>
         </span>
       </label>
     </div>
 
-    <div style="margin-bottom:10px;">
-      <label style="display:block; font-size:12px; font-weight:800; color:#333; margin-bottom:4px;">Pelajaran Alkitab / 聖經課程 <span style="color:#d32f2f;">*</span></label>
-      <input type="text" id="rep-studies" oninput="normalizeNumericInput(this, false); updateFieldPromptStyle(this);" oncompositionend="normalizeNumericInput(this, false); updateFieldPromptStyle(this);" onchange="normalizeNumericInput(this, false); updateFieldPromptStyle(this);" inputmode="numeric" placeholder="" style="width:100%; height:38px; padding:0 10px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:15px; box-sizing:border-box;">
+    <div style="margin-bottom:12px;">
+      <label style="display:block; font-size:13px; font-weight:800; color:#333; margin-bottom:4px;">Pelajaran Alkitab / 聖經課程 <span style="color:#d32f2f;">*</span></label>
+      <input type="text" id="rep-studies" oninput="normalizeNumericInput(this, false); updateFieldPromptStyle(this);" oncompositionend="normalizeNumericInput(this, false); updateFieldPromptStyle(this);" onchange="normalizeNumericInput(this, false); updateFieldPromptStyle(this);" inputmode="numeric" placeholder="" style="width:100%; height:42px; padding:0 12px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:16px; box-sizing:border-box;">
     </div>
 
-    <div id="rep-hours-box" style="display:none; margin-bottom:10px;">
-      <label style="display:block; font-size:12px; font-weight:800; color:#333; margin-bottom:4px;">Jam Dinas / 傳道時間 <span style="color:#d32f2f;">*</span></label>
-      <input type="text" id="rep-hours" oninput="normalizeNumericInput(this, true); updateFieldPromptStyle(this);" oncompositionend="normalizeNumericInput(this, true); updateFieldPromptStyle(this);" onchange="normalizeNumericInput(this, true); updateFieldPromptStyle(this);" inputmode="decimal" placeholder="" style="width:100%; height:38px; padding:0 10px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:15px; box-sizing:border-box;">
+    <div id="rep-hours-box" style="display:none; margin-bottom:12px;">
+      <label style="display:block; font-size:13px; font-weight:800; color:#333; margin-bottom:4px;">Jam Dinas / 傳道時間 <span style="color:#d32f2f;">*</span></label>
+      <input type="text" id="rep-hours" oninput="normalizeNumericInput(this, true); updateFieldPromptStyle(this);" oncompositionend="normalizeNumericInput(this, true); updateFieldPromptStyle(this);" onchange="normalizeNumericInput(this, true); updateFieldPromptStyle(this);" inputmode="decimal" placeholder="" style="width:100%; height:42px; padding:0 12px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:16px; box-sizing:border-box;">
     </div>
 
-    <div style="margin-bottom:11px;">
-      <label style="display:block; font-size:12px; font-weight:800; color:#333; margin-bottom:4px;">Keterangan / 備註</label>
-      <textarea id="rep-notes" rows="2" placeholder="Opsional / 選填" style="width:100%; min-height:54px; padding:7px 10px; border:1.5px solid #cbd5e1; background:#ffffff; border-radius:9px; font-size:14px; box-sizing:border-box; resize:none;"></textarea>
+    <div style="margin-bottom:14px;">
+      <label style="display:block; font-size:13px; font-weight:800; color:#333; margin-bottom:4px;">Keterangan / 備註</label>
+      <textarea id="rep-notes" rows="2" placeholder="Opsional / 選填" style="width:100%; min-height:60px; padding:8px 12px; border:1.5px solid #cbd5e1; background:#ffffff; border-radius:9px; font-size:14px; box-sizing:border-box; resize:none;"></textarea>
     </div>
 
-    <div style="display:flex; gap:6px; align-items:center;">
-      <button type="button" id="rep-later-btn" onclick="closeReportModal()" style="flex:1.05; min-width:0; height:42px; background:#e8f5e9; color:#2e7d32; border:1.5px solid #a5d6a7; border-radius:11px; font-size:12px; font-weight:800; line-height:1.15; padding:0 6px; white-space:nowrap; cursor:pointer; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;">
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button type="button" id="rep-later-btn" onclick="closeReportModal()" style="flex:1; min-width:0; height:46px; background:#e8f5e9; color:#2e7d32; border:1.5px solid #a5d6a7; border-radius:11px; font-size:13px; font-weight:800; line-height:1.15; padding:0 6px; white-space:nowrap; cursor:pointer; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;">
         Nanti / 稍後
       </button>
-      <button type="button" id="rep-submit-btn" onclick="submitReportForm()" style="flex:1.45; min-width:0; height:42px; background:#2e7d32; color:#ffffff; border:none; border-radius:11px; font-size:13px; font-weight:900; letter-spacing:0.2px; padding:0 8px; white-space:nowrap; cursor:pointer; box-shadow:0 4px 12px rgba(46,125,50,0.3); box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;">
+      <button type="button" id="rep-submit-btn" onclick="submitReportForm()" style="flex:1.75; min-width:0; height:46px; background:#2e7d32; color:#ffffff; border:none; border-radius:11px; font-size:14px; font-weight:900; letter-spacing:0.3px; padding:0 8px; white-space:nowrap; cursor:pointer; box-shadow:0 4px 12px rgba(46,125,50,0.3); box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;">
         KIRIM / 送出報告
       </button>
     </div>
-    <div style="margin-top:8px; font-size:13px; font-weight:800; color:#1b5e20; text-align:center;">
+    <div style="margin-top:10px; font-size:13px; font-weight:800; color:#1b5e20; text-align:center;">
       Bisa kirim ulang / 可重新送出
     </div>
   </div>
@@ -1838,7 +1847,7 @@ function updateReportFabMood(advanceStep = false) {
   iconEl.style.transformOrigin = 'center bottom';
   iconEl.style.transform = `translateY(-1px) rotate(${step.rot}) scale(${sx}, ${sy})`;
 }
- 
+
 function openReportModal(event) {
   const triggerEl = event && event.currentTarget ? event.currentTarget : null;
   if (!triggerEl || triggerEl.id !== 'report-fab') return;
@@ -2066,9 +2075,10 @@ function submitReportForm() {
 
   const btn = document.getElementById('rep-submit-btn');
   btn.disabled = true;
-  btn.innerText = "Mengirim... / 傳送中...";
+  btn.classList.add('is-sending');
+  btn.innerText = "Mengirim / 傳送中...";
 
- const payload = {
+  const payload = {
     month: month,
     name: name,
     status: status,
@@ -2081,6 +2091,7 @@ function submitReportForm() {
   const onSentSuccess = () => {
     if (btn) {
       btn.disabled = false;
+      btn.classList.remove('is-sending');
       btn.innerText = "KIRIM / 送出報告";
     }
     closeReportModal();
@@ -2105,6 +2116,7 @@ function submitReportForm() {
       })
       .withFailureHandler(() => {
         btn.disabled = false;
+        btn.classList.remove('is-sending');
         btn.innerText = "KIRIM / 送出報告";
         alert("Gagal mengirim laporan. Silakan coba lagi.\n傳送失敗，請再試一次。");
       })
